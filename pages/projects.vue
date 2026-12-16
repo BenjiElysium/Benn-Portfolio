@@ -49,7 +49,7 @@ useSeoMeta({
           :initial="{ opacity: 0 }"
           :enter="{ opacity: 1, transition: { delay: 500, duration: 600 } }"
           class="motion-initial px-4 py-2 border border-zinc-700 text-zinc-300 text-sm font-medium rounded-md hover:border-zinc-500 hover:text-white transition-colors inline-flex items-center gap-2"
-          href="/Philip Benn Resume 2026.6.pdf"
+          href="/Philip Benn Resume 2026.7.pdf"
           download>
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
