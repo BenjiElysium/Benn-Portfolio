@@ -1,25 +1,16 @@
 <!-- pages/apps/index.vue -->
 <script setup>
 definePageMeta({ layout: 'app' })
-useHead({ title: 'Apps — Philip Benn', description: 'Interactive tools and calculators.' })
+useHead({ title: 'Apps', meta: [{ name: 'description', content: 'AI products and interactive tools designed and built by Philip Benn: Fluxion, Northline, and working finance and data instruments.' }] })
 
 const tools = [
-  {
-    slug: 'fluxion',
-    name: 'Fluxion',
-    desc: 'Node-based image generation platform giving artists direct control over diffusion workflows. Built on Next.js, Supabase, and Replicate.',
-    tags: ['AI Tool', 'Next.js', 'Supabase'],
-    accent: '#A855F7',
-    href: 'https://app.synthemo.com',
-    external: true,
-  },
   {
     slug: 'elysium-system',
     name: 'Elysium System',
     desc: 'AI-driven narrative game with LLM-powered story generation and avatar-based worldbuilding. Python, FastAPI, OpenAI, LangChain.',
     tags: ['AI Game', 'Python', 'FastAPI'],
     accent: '#0EA5E9',
-    href: 'https://elysium2084.wl.r.appspot.com/',
+    href: 'https://elumsys.synthemo.com',
     external: true,
   },
   {
@@ -79,12 +70,13 @@ const tools = [
     <div class="mb-12">
       <h1 class="text-3xl font-medium text-zinc-100 mb-3">Apps</h1>
       <p class="text-zinc-400 text-base leading-relaxed max-w-xl">
-        Interactive tools I've built for exploration and use. Each one is a working instrument, not a demo — built on Python, FastAPI, Next.js, Supabase, and more.
-        </p>
+        AI products and interactive tools I've designed and built. Each one is a working instrument, not a demo: agents, real-time personas, generative pipelines and live-data boards on Next.js, Supabase, Python and FastAPI.
+      </p>
     </div>
 
     <!-- Featured -->
-    <div class="mb-5">
+    <div class="mb-5 space-y-5">
+      <FluxionCard heading-tag="h2" />
       <NorthlineCard heading-tag="h2" />
     </div>
 

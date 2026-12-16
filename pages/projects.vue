@@ -1,9 +1,9 @@
 <script setup>
 useSeoMeta({
   title: 'Projects & Experience — Philip Benn',
-  description: 'Professional experience and featured web projects from Philip Benn, including Northline, Synthemo Creative, Fluxion, Elysium System, Hopeflo and NovelSpace.',
+  description: 'Experience and featured products from Philip Benn, Creative Technologist: Fluxion, Northline, Synthemo Creative, Elysium System, Hopeflo and NovelSpace.',
   ogTitle: 'Projects & Experience — Philip Benn',
-  ogDescription: 'Creative Technologist building at the intersection of generative AI, 3D production, and full-stack development.',
+  ogDescription: 'Creative Technologist designing and shipping AI products: agents, real-time personas and generative video.',
   ogType: 'website',
   twitterCard: 'summary_large_image',
 });
@@ -30,7 +30,7 @@ useSeoMeta({
         :initial="{ opacity: 0 }"
         :enter="{ opacity: 1, transition: { delay: 350, duration: 700 } }"
         class="motion-initial text-lg text-zinc-500 max-w-2xl">
-        Creative Technologist building at the intersection of generative AI, 3D production, and full-stack development.
+        Creative Technologist designing and shipping AI products: agents, real-time personas and generative video, on 15+ years of VFX and product visualization.
       </p>
     </div>
 
@@ -65,7 +65,7 @@ useSeoMeta({
       <div class="relative">
         <div class="absolute left-0 top-0 bottom-0 w-px bg-zinc-800"></div>
 
-        <!-- Synthemo Creative -->
+        <!-- Synthemo -->
         <div
           v-motion
           :initial="{ opacity: 0, x: -16 }"
@@ -75,15 +75,16 @@ useSeoMeta({
           <div class="flex flex-wrap items-center gap-3 mb-1">
             <a href="https://synthemo.com" target="_blank" rel="noopener noreferrer"
               class="text-base font-semibold text-zinc-100 hover:text-indigo-300 transition-colors">
-              Synthemo Creative
+              Synthemo
             </a>
             <span class="text-xs bg-indigo-500/15 text-indigo-400 px-2 py-0.5 rounded-full font-medium">Current</span>
           </div>
-          <p class="text-sm text-zinc-500 mb-3">Art Director &amp; Developer &nbsp;·&nbsp; 2024–Present</p>
+          <p class="text-sm text-zinc-500 mb-3">Founder &amp; Creative Technologist &nbsp;·&nbsp; 2024–Present</p>
           <ul class="space-y-1.5 text-sm text-zinc-400">
-            <li>Founded creative studio specializing in generative AI workflows for brand content.</li>
-            <li>Produces cinematic brand films and marketing assets using custom ML pipelines: Flux, Veo, NanoBanana, ComfyUI, and LLM integrations.</li>
-            <li>Focus on rapid prototyping and premium motion delivery.</li>
+            <li>Designed and built Fluxion, an AI image and video studio with a built-in agent that plans stories and series, writes episodes, suggests the cut and music, and drafts the social posts. Next.js, Supabase, Stripe, Replicate, Modal; also reachable from Claude and ChatGPT over MCP.</li>
+            <li>Designed and built Northline, a multi-persona platform for real-time voice and live-avatar conversation, including a digital twin of myself, each persona on explicit behavioral rails.</li>
+            <li>Build full-stack and agentic: I set direction and architecture, then direct AI coding agents through gated work, with human sign-off on every schema change and deploy.</li>
+            <li>Synthemo Creative, the studio side, produces cinematic brand films with custom generative pipelines: Flux, Veo, NanoBanana, ComfyUI.</li>
           </ul>
         </div>
 
@@ -190,21 +191,22 @@ useSeoMeta({
       </div>
     </section>
 
-    <!-- ── Featured Web Development Projects ────────────────────────────────── -->
+    <!-- ── Featured Products & Projects ─────────────────────────────────────── -->
     <section class="mb-16">
       <h2
         v-motion
         :initial="{ opacity: 0, y: 16 }"
         :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 600 } }"
         class="motion-initial text-xl font-semibold text-zinc-100 mb-10">
-        Featured Web Development Projects
+        Featured Products &amp; Projects
       </h2>
 
       <div
         v-motion
         :initial="{ opacity: 0, y: 20 }"
         :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 600 } }"
-        class="motion-initial mb-6">
+        class="motion-initial mb-6 space-y-6">
+        <FluxionCard />
         <NorthlineCard />
       </div>
 
@@ -248,44 +250,6 @@ useSeoMeta({
           </div>
         </div>
 
-        <!-- Fluxion -->
-        <div
-          v-motion
-          :initial="{ opacity: 0, y: 20 }"
-          :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 80, duration: 600 } }"
-          class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
-          <div class="h-48 overflow-hidden">
-            <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1745176223/SynthemoLP/Fluxion-April2025_ovrimh.png"
-              alt="Fluxion" class="w-full h-full object-cover" />
-          </div>
-          <div class="p-5">
-            <div class="flex items-start justify-between mb-2">
-              <h3 class="text-base font-semibold text-zinc-100">Fluxion</h3>
-              <span class="text-xs text-zinc-600 shrink-0 ml-2 mt-0.5">AI Tool</span>
-            </div>
-            <p class="text-sm text-zinc-500 mb-2 leading-relaxed">
-              <span class="text-zinc-400 font-medium">What:</span> Node-based image generation platform giving artists direct control over diffusion workflows.
-            </p>
-            <p class="text-sm text-zinc-500 mb-4 leading-relaxed">
-              <span class="text-zinc-400 font-medium">Why:</span> Existing diffusion tools hid the pipeline — Fluxion exposes it as a modular, artist-friendly node graph.
-            </p>
-            <div class="flex flex-wrap gap-1.5 mb-4">
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Next.js</span>
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Supabase</span>
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Replicate</span>
-            </div>
-            <a href="https://app.synthemo.com" target="_blank" rel="noopener noreferrer"
-              class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1">
-              Visit project
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-
         <!-- Elysium System -->
         <div
           v-motion
@@ -312,7 +276,7 @@ useSeoMeta({
               <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">OpenAI</span>
               <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">LangChain</span>
             </div>
-            <a href="https://elysium2084.wl.r.appspot.com/" target="_blank" rel="noopener noreferrer"
+            <a href="https://elumsys.synthemo.com" target="_blank" rel="noopener noreferrer"
               class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1">
               Visit project
               <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none"
@@ -367,7 +331,7 @@ useSeoMeta({
           v-motion
           :initial="{ opacity: 0, y: 20 }"
           :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 320, duration: 600 } }"
-          class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300 md:col-span-2 lg:col-span-1">
+          class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
           <div class="h-48 overflow-hidden">
             <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1702515925/LandingPage-Images/Elysium-SDXL_img2img_00002_yw0y6f.png"
               alt="NovelSpace" class="w-full h-full object-cover" />

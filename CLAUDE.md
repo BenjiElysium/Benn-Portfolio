@@ -40,13 +40,17 @@ Nitro routes exist to keep API secrets server-side:
 - `ai-complex/signals.get.ts` reads the "AI Complex" Signals + Readings databases from Notion (read-only integration, `runtimeConfig.notionApiKey`, 10 min cache, serves stale on failure). **Publishing is opt-in:** only signals with the `Public` checkbox ticked and a `Public Label` set are returned (a `Tier` select — Key / Standard / Context — sets editorial weight: dot size on the board, card size in the grid), and the response is an explicit field allowlist — Notes, value prose, source notes, working titles and Notion IDs must never be added to it. The underlying tracker is personal research; treat anything outside the allowlist as private.
 - `cloudinary/folder/[folder].ts` lists a Cloudinary folder via the Admin API (basic auth from env vars) and returns normalized `{ resources }` objects with scaled + original URLs, consumed by `CloudinaryMasonryGallery.vue`.
 
+### Positioning and header
+
+The site leads with creative technology (AI products, agents, real-time personas, generative pipelines); 3D and motion are supporting craft. Keep that order in new cards and copy: the LP runs hero, clients, Now Building (Fluxion, Northline), What I Do, then the galleries. `SiteHeader.vue` carries the lockup: `SiteMark.vue` (the "Wire" mark, also `public/favicon.svg`) plus the wordmark set the way the Synthemo family sets its names (Poppins, first part semibold, second part regular grey). The galleries live under "Visual Work" in the nav.
+
 ### Content
 
 Blog posts are markdown in `content/blog/`, rendered through `@nuxt/content` at `pages/blog/index.vue` and `pages/blog/[...slug].vue` with syntax highlighting (nord theme). Custom MDC components live in `components/content/` (e.g. `Callout.vue`).
 
 ### Images
 
-Portfolio imagery is served from Cloudinary (`@nuxtjs/cloudinary`), not committed to the repo; galleries fetch image lists at runtime via the server route above. `NorthlineCard.vue` (featured on the LP, Apps and Projects pages) uses Northline persona portraits mirrored to Cloudinary under `Northline/personas/`, and carries Northline's own brand (Newsreader serif via `font-serif`, orange accent) rather than the site's indigo.
+Portfolio imagery is served from Cloudinary (`@nuxtjs/cloudinary`), not committed to the repo; galleries fetch image lists at runtime via the server route above. `NorthlineCard.vue` (featured on the LP, Apps and Projects pages) uses Northline persona portraits mirrored to Cloudinary under `Northline/personas/`, and carries Northline's own brand (Newsreader serif via `font-serif`, orange accent) rather than the site's indigo. `FluxionCard.vue` sits beside it on the same three pages with Fluxion's brand (same serif, aqua `fluxion` colour): it steps through what the Fluxion agent does (story, series, episodes, edits, posts) next to a real episode from Fluxion's public series pages. Its episode details and credit figures are copied from `src/lib/series-showcase.ts` in Synthemo-app; only show a real run, and update both together.
 
 ## Environment variables
 
