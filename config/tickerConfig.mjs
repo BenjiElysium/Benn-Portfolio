@@ -65,6 +65,8 @@ export const NVDA_CONFIG = {
   caveat: {
     asOf: '2026-12-16',
     title: 'What this model does not price',
+    // Printed under the verdict word while this note is up.
+    qualifier: 'on earnings alone',
     text: 'The verdict compares price with earnings. It does not weigh governance or legal risk. '
         + 'In November 2026 NVIDIA\u2019s CEO resigned and was reinstated on November 23. The company '
         + 'filed its third-quarter 10-Q late, on December 9, reporting four material weaknesses in '

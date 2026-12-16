@@ -2318,6 +2318,9 @@ watch(watchlist, () => {
         <button type="button" class="live-toggle" @click="toggleLiveStream">{{ livePaused ? 'Resume' : 'Pause' }}</button>
       </div>
 
+      <!-- Shown on every tab -->
+      <p class="disclaimer">A personal modelling tool, shown for illustration. Not investment advice. Inputs are updated by hand and can be out of date.</p>
+
       <!-- ═══════════ NVDA TAB ═══════════ -->
       <div v-show="activeTab === 'nvda'" class="space-y-5">
 
@@ -2365,8 +2368,8 @@ watch(watchlist, () => {
         </div>
 
         <!-- ── Conviction signal ──────────────────────────────────── -->
-        <div v-if="nConviction" class="conviction-card" :class="`conviction-${nConviction.color}`">
-          <div class="conviction-signal">{{ nConviction.signal }}</div>
+        <div v-if="nConviction" class="conviction-card" :class="[`conviction-${nConviction.color}`, { 'conviction-qualified': nCaveat }]">
+          <div class="conviction-signal">{{ nConviction.signal }}<span v-if="nCaveat" class="conviction-qualifier">{{ nCaveat.qualifier }}</span></div>
           <div class="conviction-body">
             <div class="conviction-reason">{{ nConviction.reason }}</div>
             <div class="conviction-context">{{ nConviction.context }}</div>
@@ -3419,6 +3422,12 @@ tr:hover td { background: var(--c-bg2); }
 .conviction-yellow  .conviction-signal { color: #facc15; }
 .conviction-red     .conviction-signal { color: #f87171; }
 .conviction-body { flex: 1; min-width: 0; }
+/* A ticker with a caveat note: the verdict keeps its word but reads as
+   qualified, in the note's amber, so the label and the note are one message. */
+.conviction-card.conviction-qualified { background: rgba(217,119,6,0.06); border-color: rgba(217,119,6,0.45); }
+.conviction-card.conviction-qualified .conviction-signal { color: var(--c-amber); }
+.conviction-qualifier { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; letter-spacing: 0.02em; }
+.disclaimer { font-size: 11.5px; color: var(--c-text2); line-height: 1.5; margin: 0; }
 .conviction-reason  { font-size: 13px; font-weight: 500; color: var(--c-text); line-height: 1.4; }
 .conviction-context { font-size: 11.5px; color: var(--c-text2); margin-top: 3px; line-height: 1.4; }
 
