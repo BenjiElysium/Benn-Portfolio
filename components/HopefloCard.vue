@@ -79,7 +79,7 @@ const facts = [
             </svg>
             <span><span class="font-semibold text-zinc-100">hope</span><span class="text-zinc-400">flo</span></span>
           </span>
-          <span class="text-xs text-zinc-500">hopeflo.org</span>
+          <span class="text-xs text-zinc-500">by Synthemo</span>
           <span class="text-[11px] px-2 py-0.5 rounded-full bg-hopeflo/10 text-hopeflo-hover border border-hopeflo/25">
             Live
           </span>
