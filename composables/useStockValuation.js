@@ -203,6 +203,37 @@ export function computeLinearTrend(values) {
 }
 
 /**
+ * How closely two series of yearly percentage changes moved together.
+ * pairs: [{ x, y }] in percent (e.g. EPS growth and share-price gain per year).
+ * Returns the correlation of the yearly changes, the least-squares slope
+ * (y points per 1 point of x) and each series' compound annual rate over the
+ * whole span. Null fields when there are too few points or no variation.
+ */
+export function gainLinkStats(pairs) {
+  const rows = (pairs ?? []).filter(p => Number.isFinite(p?.x) && Number.isFinite(p?.y))
+  const n = rows.length
+  if (n < 3) return { n, correlation: null, slope: null, xCagr: null, yCagr: null }
+  const mx = rows.reduce((a, p) => a + p.x, 0) / n
+  const my = rows.reduce((a, p) => a + p.y, 0) / n
+  let sxy = 0, sxx = 0, syy = 0, cx = 1, cy = 1
+  for (const p of rows) {
+    sxy += (p.x - mx) * (p.y - my)
+    sxx += (p.x - mx) ** 2
+    syy += (p.y - my) ** 2
+    cx *= 1 + p.x / 100
+    cy *= 1 + p.y / 100
+  }
+  const cagr = total => (total > 0 ? (total ** (1 / n) - 1) * 100 : null)
+  return {
+    n,
+    correlation: sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null,
+    slope: sxx > 0 ? sxy / sxx : null,
+    xCagr: cagr(cx),
+    yCagr: cagr(cy),
+  }
+}
+
+/**
  * Filter a data array to only include entries on/after a cutoff year.
  * @param {{date?:string, label?:string, value:number}[]} data
  * @param {number|null} cutoffYear

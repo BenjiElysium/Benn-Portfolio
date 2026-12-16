@@ -208,9 +208,19 @@ useSeoMeta({
         class="motion-initial mb-6 space-y-6">
         <FluxionCard />
         <NorthlineCard />
+        <HopefloCard />
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <p
+        v-motion
+        :initial="{ opacity: 0, y: 16 }"
+        :visibleOnce="{ opacity: 1, y: 0, transition: { duration: 600 } }"
+        class="motion-initial text-[11px] uppercase tracking-widest text-zinc-500 mt-12 mb-5">
+        More projects
+      </p>
+
+      <!-- Three cards, one row from md up, so the row is always full. -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
         <!-- Synthemo Creative -->
         <div
@@ -218,14 +228,14 @@ useSeoMeta({
           :initial="{ opacity: 0, y: 20 }"
           :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 0, duration: 600 } }"
           class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
-          <div class="h-48 overflow-hidden">
+          <div class="h-48 md:h-32 lg:h-48 overflow-hidden">
             <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1771526868/SynthemoLP/SynthemoCreative-LP-2026jpg_h7iewl.jpg"
               alt="Synthemo Creative" class="w-full h-full object-cover" />
           </div>
           <div class="p-5">
-            <div class="flex items-start justify-between mb-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-2">
               <h3 class="text-base font-semibold text-zinc-100">Synthemo Creative</h3>
-              <span class="text-xs text-zinc-600 shrink-0 ml-2 mt-0.5">Brand Film / GenAI</span>
+              <span class="text-xs text-zinc-600 shrink-0">Brand Film / GenAI</span>
             </div>
             <p class="text-sm text-zinc-500 mb-2 leading-relaxed">
               <span class="text-zinc-400 font-medium">What:</span> Creative studio producing cinematic brand content with generative AI pipelines.
@@ -256,14 +266,14 @@ useSeoMeta({
           :initial="{ opacity: 0, y: 20 }"
           :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 160, duration: 600 } }"
           class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
-          <div class="h-48 overflow-hidden">
+          <div class="h-48 md:h-32 lg:h-48 overflow-hidden">
             <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1697726328/Elysium2084WebApp/Elysium_5_rprhj6.jpg"
               alt="Elysium System" class="w-full h-full object-cover" />
           </div>
           <div class="p-5">
-            <div class="flex items-start justify-between mb-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-2">
               <h3 class="text-base font-semibold text-zinc-100">Elysium System</h3>
-              <span class="text-xs text-zinc-600 shrink-0 ml-2 mt-0.5">AI Game Engine</span>
+              <span class="text-xs text-zinc-600 shrink-0">AI Game Engine</span>
             </div>
             <p class="text-sm text-zinc-500 mb-2 leading-relaxed">
               <span class="text-zinc-400 font-medium">What:</span> AI-driven narrative game with LLM-powered story generation and avatar-based worldbuilding.
@@ -288,58 +298,20 @@ useSeoMeta({
           </div>
         </div>
 
-        <!-- Hopeflo -->
-        <div
-          v-motion
-          :initial="{ opacity: 0, y: 20 }"
-          :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 240, duration: 600 } }"
-          class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
-          <div class="h-48 overflow-hidden">
-            <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1745176761/Hopeflo/Hopeflo_1_ztwwy4.jpg"
-              alt="Hopeflo" class="w-full h-full object-cover" />
-          </div>
-          <div class="p-5">
-            <div class="flex items-start justify-between mb-2">
-              <h3 class="text-base font-semibold text-zinc-100">Hopeflo</h3>
-              <span class="text-xs text-zinc-600 shrink-0 ml-2 mt-0.5">Civic Tech</span>
-            </div>
-            <p class="text-sm text-zinc-500 mb-2 leading-relaxed">
-              <span class="text-zinc-400 font-medium">What:</span> Civic platform combining AI-curated positive news with tools for community-driven action.
-            </p>
-            <p class="text-sm text-zinc-500 mb-4 leading-relaxed">
-              <span class="text-zinc-400 font-medium">Why:</span> Countering doom-scroll fatigue by surfacing hopeful narratives and local opportunities to engage.
-            </p>
-            <div class="flex flex-wrap gap-1.5 mb-4">
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Next.js</span>
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Supabase</span>
-              <span class="text-xs text-zinc-600 border border-zinc-800 px-2 py-0.5 rounded">Agentic AI</span>
-            </div>
-            <a href="https://hopeflo.org" target="_blank" rel="noopener noreferrer"
-              class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors flex items-center gap-1">
-              Visit hopeflo.org
-              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-                <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-              </svg>
-            </a>
-          </div>
-        </div>
-
         <!-- NovelSpace -->
         <div
           v-motion
           :initial="{ opacity: 0, y: 20 }"
           :visibleOnce="{ opacity: 1, y: 0, transition: { delay: 320, duration: 600 } }"
           class="motion-initial border border-zinc-800 rounded-lg overflow-hidden hover:border-zinc-600 transition-colors duration-300">
-          <div class="h-48 overflow-hidden">
+          <div class="h-48 md:h-32 lg:h-48 overflow-hidden">
             <img src="https://res.cloudinary.com/doj03xgr2/image/upload/v1702515925/LandingPage-Images/Elysium-SDXL_img2img_00002_yw0y6f.png"
               alt="NovelSpace" class="w-full h-full object-cover" />
           </div>
           <div class="p-5">
-            <div class="flex items-start justify-between mb-2">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 mb-2">
               <h3 class="text-base font-semibold text-zinc-100">NovelSpace.tech</h3>
-              <span class="text-xs text-zinc-600 shrink-0 ml-2 mt-0.5">Creative Platform</span>
+              <span class="text-xs text-zinc-600 shrink-0">Creative Platform</span>
             </div>
             <p class="text-sm text-zinc-500 mb-2 leading-relaxed">
               <span class="text-zinc-400 font-medium">What:</span> Creative platform for AI-enhanced story-worlds and experimental digital media.

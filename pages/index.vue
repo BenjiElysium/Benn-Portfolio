@@ -80,7 +80,7 @@ useSeoMeta({
   title: 'Creative Technologist: AI products, agents and generative video',
   description: 'Philip Benn designs and ships AI products: Fluxion, an AI video studio with a built-in agent, and Northline, real-time voice and avatar personas. 15+ years of VFX and product visualization for Apple, NVIDIA and Logitech.',
   ogTitle: 'Philip Benn — Creative Technologist',
-  ogDescription: 'I design and ship AI products: agents, real-time personas and generative video. Now building Fluxion and Northline at Synthemo.',
+  ogDescription: 'I design and ship AI products: agents, real-time personas and generative video. Now building Fluxion, Northline and Hopeflo.',
   ogType: 'website',
   twitterCard: 'summary_large_image',
 });
@@ -192,7 +192,7 @@ const cardVisible = (delay = 0) => ({
 </script>
 
 <template>
-  <div class="max-w-7xl mx-auto px-6">
+  <div class="max-w-7xl mx-auto px-6 max-lg:overflow-x-clip">
 
     <!-- ── Hero ─────────────────────────────────────────────── -->
     <section class="relative z-10 min-h-screen pt-32 pb-16 flex flex-col justify-center">
@@ -324,7 +324,7 @@ const cardVisible = (delay = 0) => ({
       </div>
     </div>
 
-    <!-- ── Now building: Fluxion + Northline ─────────────────── -->
+    <!-- ── Now building: Fluxion, Northline, Hopeflo (half height) ── -->
     <section id="now-building" class="mb-24 scroll-mt-24">
       <h2
         v-motion
@@ -333,7 +333,7 @@ const cardVisible = (delay = 0) => ({
         class="motion-initial text-2xl font-semibold text-zinc-100 mb-2">
         Now Building
       </h2>
-      <p class="text-sm text-zinc-500 mb-10">Two products at Synthemo, designed and built end to end.</p>
+      <p class="text-sm text-zinc-500 mb-10">Three live products, designed and built end to end.</p>
       <div class="space-y-6">
         <div
           v-motion
@@ -348,6 +348,13 @@ const cardVisible = (delay = 0) => ({
           :visible="{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 750, ease: 'easeOut' } }"
           class="motion-initial">
           <NorthlineCard />
+        </div>
+        <div
+          v-motion
+          :initial="{ opacity: 0, y: 36, filter: 'blur(10px)' }"
+          :visible="{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 750, ease: 'easeOut' } }"
+          class="motion-initial">
+          <HopefloCard compact />
         </div>
       </div>
     </section>
