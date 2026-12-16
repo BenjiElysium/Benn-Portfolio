@@ -8,6 +8,7 @@ import {
   staleness, laneLayout, shapePath, readingGroups, formatDate, formatValue, leadLabel, seriesCount,
   arrivalDate, watchArrivalWindow,
   tierOf, TIER_ORDER, gaugeModel, sparkModel, moveOf, focusRun, risingOf, roomToLine, latestBySeries,
+  headlineText, headlineReading,
 } from '~/composables/useAiComplex'
 
 const { data, pending, error } = await useFetch('/api/ai-complex/signals')
@@ -37,6 +38,7 @@ const vis = computed(() => new Map(signals.value.map(s => {
     move: moveOf(s, run),
     rising: risingOf(run),
     room: run ? roomToLine(s, run.last.value) : null,
+    headline: headlineText(headlineReading(s)),
     // Multi-series signals list each series instead of one arbitrary headline.
     series: seriesCount(s) > 1 ? latestBySeries(s).slice(0, 3) : null,
   }]
@@ -175,7 +177,7 @@ const detail = computed(() => {
     direction: directionOf(s.direction),
     latest: latestReading(s),
     // Headline only for single-series signals; multi-series ones let the chart speak.
-    headline: seriesCount(s) <= 1 ? latestReading(s) : null,
+    headline: seriesCount(s) <= 1 ? headlineReading(s) : null,
     stale: staleness(s, todayIso),
     ...readingGroups(s),
   }
@@ -316,10 +318,10 @@ const listGroups = computed(() => {
                     <span v-else class="min-w-0 flex-1">
                       <!-- numbers get headline size; prose readings stay readable at two lines -->
                       <span class="block text-zinc-100 leading-tight"
-                        :class="(latestReading(s)?.display || '').length > 22
+                        :class="vis.get(s.id).headline.length > 22
                           ? 'text-[13px] text-zinc-300 line-clamp-2'
                           : ['truncate', { Key: 'text-2xl font-semibold', Standard: 'text-base font-medium', Context: 'text-sm text-zinc-300' }[vis.get(s.id).tier]]">
-                        {{ latestReading(s)?.display || (latestReading(s) ? formatValue(latestReading(s).value, latestReading(s).unit) : 'No reading yet') }}
+                        {{ vis.get(s.id).headline || 'No reading yet' }}
                       </span>
                     </span>
                     <span v-if="vis.get(s.id).spark && vis.get(s.id).tier !== 'Context'" class="shrink-0 h-6" :class="vis.get(s.id).tier === 'Key' ? 'w-28' : 'w-16'">
@@ -458,7 +460,7 @@ const listGroups = computed(() => {
                       <AppsAiComplexMove :move="vis.get(s.id).move" :rising="vis.get(s.id).rising" />
                     </span>
                     <span class="shrink-0 text-right max-w-[9rem]">
-                      <span class="block text-[12px] text-zinc-300 tabular-nums truncate">{{ latestReading(s)?.display || '—' }}</span>
+                      <span class="block text-[12px] text-zinc-300 tabular-nums truncate">{{ vis.get(s.id).headline || '—' }}</span>
                       <span class="block text-[11px] text-zinc-500 tabular-nums">{{ s.leadMonths ?? '?' }} mo lead</span>
                     </span>
                   </button>
@@ -501,8 +503,9 @@ const listGroups = computed(() => {
 
                 <div v-if="detail.headline" class="mb-5">
                   <p class="font-semibold text-zinc-100 leading-tight"
-                    :class="(detail.headline.display || '').length > 18 ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'">{{ detail.headline.display || formatValue(detail.headline.value, detail.headline.unit) }}</p>
-                  <p class="text-xs text-zinc-500 mt-1">{{ detail.headline.series }} · {{ formatDate(detail.headline.date) }}</p>
+                    :class="headlineText(detail.headline).length > 18 ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'">{{ headlineText(detail.headline) }}</p>
+                  <p v-if="detail.headline.display && detail.headline.display !== headlineText(detail.headline)" class="text-[13px] text-zinc-400 mt-1">{{ detail.headline.display }}</p>
+                  <p class="text-xs text-zinc-500 mt-1">{{ detail.headline.scattered ? detail.s.label : detail.headline.series }} · {{ formatDate(detail.headline.date) }}</p>
                 </div>
                 <p v-else-if="!detail.s.readings.length" class="text-sm text-zinc-500 mb-5">No readings published yet.</p>
 

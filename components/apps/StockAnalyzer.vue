@@ -7,7 +7,7 @@ import {
   computeStagedDCF,
   getVerdict,
 } from '~/composables/useStockValuation.js'
-import { TICKER_CONFIG, cloneConfigForReactive, resetConfigToDefaults, applyScenario, isStale, mostRecentAsOf, daysSince } from '~/config/tickerConfig.mjs'
+import { TICKER_CONFIG, cloneConfigForReactive, resetConfigToDefaults, applyScenario, staleAsOf, resultsAsOf, daysSince } from '~/config/tickerConfig.mjs'
 import { DEFAULT_WATCHLIST } from '~/config/watchlist.mjs'
 import { groupWatchlist, nameOf, compactFromMillions, rangePosition, usd } from '~/composables/useWatchlist.js'
 
@@ -42,17 +42,19 @@ const bPriceReady = computed(() => bPriceState.value === 'resolved')
 const gPriceReady = computed(() => gPriceState.value === 'resolved')
 
 // ─── Staleness guard ──────────────────────────────────────────
-// Informational amber note when a ticker's newest financial input is older
-// than STALENESS_THRESHOLD_DAYS. Unrelated to price pending/error states.
+// Informational amber note when a ticker's reported results are a quarter
+// behind, or its newest financial input is older than
+// STALENESS_THRESHOLD_DAYS. Unrelated to price pending/error states.
 // clientNow is set on mount so SSR and client render identically.
 const clientNow = ref(null)
 const staleness = computed(() => {
   if (!clientNow.value) return {}
   const out = {}
   for (const t of ['NVDA', 'BX', 'GOOGL']) {
-    if (isStale(t, clientNow.value)) {
-      const asOf = mostRecentAsOf(t)
+    const asOf = staleAsOf(t, clientNow.value)
+    if (asOf) {
       out[t] = {
+        results: asOf === resultsAsOf(t),
         days: daysSince(asOf, clientNow.value),
         formatted: new Date(asOf).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }),
       }
@@ -202,7 +204,7 @@ const EPS_VS_GAIN = [
   { year: 'FY2023', eps: -55.00, cap: 238.87 },
   { year: 'FY2024', eps: 600.00, cap: 171.17 },
   { year: 'FY2025', eps: 147.06, cap:  38.88 },
-  { year: 'FY2026', eps:  66.67, cap:  -11.44 },
+  { year: 'FY2026', eps:  66.67, cap:  -36.08 },  // $119.22 (Dec 15, 2026) vs $186.50 (Dec 31, 2025)
 ]
 
 // ─── GOOGL Historical P/E seed ────────────────────────────────
@@ -709,18 +711,29 @@ const nScenarioFloors = computed(() => {
   return results
 })
 
-// Compute implied revenue for each scenario (from Yr-10 EPS)
-// netMargin = (GM * (1 - opex) * (1 - tax)) / dilutedShares
-// = (0.73 * 0.814 * 0.8412) / 24.432 = 0.1639 ≈ 16.39% net margin
-// impliedRev = Yr10EPS / netMargin
-const nScenarioImpliedRev = computed(() => {
-  const dilutedShares = 24.432
-  const gm = 0.73, opex = 0.186, tax = 0.1588
-  const netMargin = (gm * (1 - opex) * (1 - tax)) / dilutedShares
+// Revenue → EPS bridge, from the latest reported non-GAAP income statement
+// (config earningsModel). Net margin = GM × (1 − opex share of gross profit)
+// × (1 − tax); EPS per $1B of revenue = net margin ÷ diluted shares (B).
+const nCapmNote = {
+  raw: TICKER_CONFIG.NVDA.capmMeta.rawBeta.toFixed(2),
+  beta: TICKER_CONFIG.NVDA.capm.beta.toFixed(2),
+}
+const N_EARNINGS = TICKER_CONFIG.NVDA.earningsModel
+const N_NET_MARGIN = N_EARNINGS.grossMargin * (1 - N_EARNINGS.opexShare) * (1 - N_EARNINGS.taxRate)
+const N_EPS_PER_REV_B = N_NET_MARGIN / N_EARNINGS.dilutedShares
+const nEarningsNote = {
+  gm: (N_EARNINGS.grossMargin * 100).toFixed(0),
+  opex: (N_EARNINGS.opexShare * 100).toFixed(1),
+  tax: (N_EARNINGS.taxRate * 100).toFixed(0),
+  shares: N_EARNINGS.dilutedShares.toFixed(3),
+  netMargin: (N_NET_MARGIN * 100).toFixed(1),
+}
 
+// Implied revenue ($B) for each scenario = Yr-10 EPS ÷ EPS per $1B of revenue
+const nScenarioImpliedRev = computed(() => {
   const results = {}
   for (const [key, data] of Object.entries(nScenarioFloors.value)) {
-    results[key] = data.yr10EPS / netMargin
+    results[key] = data.yr10EPS / N_EPS_PER_REV_B
   }
   return results
 })
@@ -803,13 +816,10 @@ const nScenarioButtonLabel = computed(() => {
 // Implied revenue with sanity check for staged DCF current config
 const REVENUE_SANITY_CEILING = 1.5e12  // ~2x current global semiconductor industry revenue (~$750B)
 const nDcfImpliedRev = computed(() => {
-  const dilutedShares = 24.432e9
-  const gm = 0.73, opex = 0.186, tax = 0.1588
-
   const path = nDcfFull.value.valuePath
   const yr10EPS = path[path.length - 1] ?? 0
-  // impliedRev ($) = (yr10EPS × dilutedShares) / (GM × (1 - opex) × (1 - tax))
-  const impliedRev = yr10EPS * dilutedShares / gm / (1 - opex) / (1 - tax)
+  // impliedRev ($) = Yr-10 EPS ÷ EPS per $1B of revenue, × 1e9
+  const impliedRev = yr10EPS / N_EPS_PER_REV_B * 1e9
 
   return {
     value: impliedRev,
@@ -856,10 +866,7 @@ const nTrendTension = computed(() => {
 
 const nRevs        = computed(() => [nR1.value, nR2.value, nR3.value, nR4.value])
 const nRevTotal    = computed(() => nRevs.value.reduce((a, b) => a + b, 0))
-const nQEPS        = computed(() => {
-  const gm = 0.73, ox = 0.186, tx = 0.1588, sh = 24.432
-  return nRevs.value.map(r => (r * gm * (1 - ox)) * (1 - tx) / sh)
-})
+const nQEPS        = computed(() => nRevs.value.map(r => r * N_EPS_PER_REV_B))
 const nRevEPSTotal = computed(() => nQEPS.value.reduce((a, b) => a + b, 0))
 const nRevQoQ      = computed(() => ((nR4.value / nR1.value) ** (1 / 3) - 1) * 100)
 const nRevHit1T    = computed(() => nRevTotal.value >= 1000)
@@ -2342,7 +2349,7 @@ watch(watchlist, () => {
       <div v-show="activeTab === 'nvda'" class="space-y-5">
 
         <div v-if="staleness.NVDA" class="staleness-note">
-          Financial inputs last updated {{ staleness.NVDA.formatted }}, {{ staleness.NVDA.days }} days ago. A quarter may have reported since — verify before relying on the current multiple.
+          <template v-if="staleness.NVDA.results">Reported results are through {{ staleness.NVDA.formatted }}, {{ staleness.NVDA.days }} days ago.</template><template v-else>Financial inputs last updated {{ staleness.NVDA.formatted }}, {{ staleness.NVDA.days }} days ago.</template> A quarter may have reported since — verify before relying on the current multiple.
         </div>
 
         <!-- Metric cards -->
@@ -2478,7 +2485,7 @@ watch(watchlist, () => {
             </tbody>
           </table>
 
-          <p class="note">Net margin computed from revenue model: 73% GM × (1 − 18.6% opex) × (1 − 15.88% tax) ÷ 24.432B shares = 16.39%. Implied revenue = Yr-10 EPS ÷ net margin.</p>
+          <p class="note">Net margin from the revenue model: {{ nEarningsNote.gm }}% GM × (1 − {{ nEarningsNote.opex }}% opex share of gross profit) × (1 − {{ nEarningsNote.tax }}% tax) = {{ nEarningsNote.netMargin }}%, over {{ nEarningsNote.shares }}B diluted shares. Implied revenue = Yr-10 EPS × shares ÷ net margin.</p>
         </div>
 
         <!-- ── Historical P/E card ─────────────────────────────── -->
@@ -2685,7 +2692,7 @@ watch(watchlist, () => {
             <span class="legend-item"><span class="legend-line" style="background:#378ADD" />Revenue ($B)</span>
             <span class="legend-item"><span class="legend-line" style="background:#BA7517" />Quarterly EPS (right axis)</span>
           </div>
-          <p class="note">73% gross margin &middot; 18.6% opex &middot; 15.88% tax &middot; 24.432B diluted shares</p>
+          <p class="note">{{ nEarningsNote.gm }}% gross margin &middot; opex {{ nEarningsNote.opex }}% of gross profit &middot; {{ nEarningsNote.tax }}% tax &middot; {{ nEarningsNote.shares }}B diluted shares (non-GAAP, nine months to Oct 25, 2026). Q1&ndash;Q3 are reported; Q4 is the midpoint of guidance.</p>
         </div>
 
         <!-- ── EPS drives price card ───────────────────────────── -->
@@ -2722,7 +2729,7 @@ watch(watchlist, () => {
             <span class="legend-item"><span class="legend-line" style="background:#86efac" />Projected capital gain %</span>
           </div>
           <p class="note">FY2019 shows the negative-correlation test: EPS fell &minus;48%, stock fell &minus;31%. Even in drawdowns, price tracks EPS direction.</p>
-          <p class="note">FY2023 exception: GAAP EPS fell again (down-cycle continued), yet the stock surged +239% as the market priced the AI inflection ahead of earnings &mdash; price led EPS by ~12 months. FY2026 is a partial year (YTD through March 30).</p>
+          <p class="note">FY2023 exception: GAAP EPS fell again (down-cycle continued), yet the stock surged +239% as the market priced the AI inflection ahead of earnings &mdash; price led EPS by ~12 months. FY2026 is a partial year (YTD through December 15).</p>
           <p class="note">Projected years use Yahoo normalized consensus EPS seeds as slider defaults, with capital gain based on midpoint target prices from the current P/E range.</p>
         </div>
 
@@ -2741,7 +2748,7 @@ watch(watchlist, () => {
           <div class="gterm"><span class="gterm-name">Scenario preset</span><span class="gterm-def">A complete model configuration &mdash; seed years, growth stages, terminal assumptions, and multiple band. Bear, Base, and Bull; the conviction banner grades the live multiple against the active scenario's band.</span></div>
           <div class="gterm"><span class="gterm-name">Intrinsic floor</span><span class="gterm-def">The minimum a stock should be worth based on DCF. A margin-of-safety check, not a price target.</span></div>
           <div class="gterm"><span class="gterm-name">Terminal value</span><span class="gterm-def">The business's value beyond the 10 projection years, in two parts. First a fade period from the Rx formula: Rx = (1 + terminal growth) &divide; (1 + d); multiple = Rx &times; (Rx<sup>years</sup> &minus; 1) &divide; (Rx &minus; 1). Then a perpetuity: the last fade-year EPS &times; (1 + perpetual growth) &divide; (d &minus; perpetual growth), discounted to today. Not a fixed exit multiple.</span></div>
-          <div class="gterm"><span class="gterm-name">Discount rate</span><span class="gterm-def">CAPM: rf + beta &times; equity risk premium. Beta is Blume-adjusted (0.67 &times; raw 2.22 + 0.33 = 1.82), the standard correction for raw betas drifting toward 1.</span></div>
+          <div class="gterm"><span class="gterm-name">Discount rate</span><span class="gterm-def">CAPM: rf + beta &times; equity risk premium. Beta is Blume-adjusted (0.67 &times; raw {{ nCapmNote.raw }} + 0.33 = {{ nCapmNote.beta }}), the standard correction for raw betas drifting toward 1.</span></div>
         </div>
       </div>
 
@@ -2749,7 +2756,7 @@ watch(watchlist, () => {
       <div v-show="activeTab === 'bx'" class="space-y-5">
 
         <div v-if="staleness.BX" class="staleness-note">
-          Financial inputs last updated {{ staleness.BX.formatted }}, {{ staleness.BX.days }} days ago. A quarter may have reported since — verify before relying on the current multiple.
+          <template v-if="staleness.BX.results">Reported results are through {{ staleness.BX.formatted }}, {{ staleness.BX.days }} days ago.</template><template v-else>Financial inputs last updated {{ staleness.BX.formatted }}, {{ staleness.BX.days }} days ago.</template> A quarter may have reported since — verify before relying on the current multiple.
         </div>
 
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">
@@ -2972,7 +2979,7 @@ watch(watchlist, () => {
       <div v-show="activeTab === 'googl'" class="space-y-5">
 
         <div v-if="staleness.GOOGL" class="staleness-note">
-          Financial inputs last updated {{ staleness.GOOGL.formatted }}, {{ staleness.GOOGL.days }} days ago. A quarter may have reported since — verify before relying on the current multiple.
+          <template v-if="staleness.GOOGL.results">Reported results are through {{ staleness.GOOGL.formatted }}, {{ staleness.GOOGL.days }} days ago.</template><template v-else>Financial inputs last updated {{ staleness.GOOGL.formatted }}, {{ staleness.GOOGL.days }} days ago.</template> A quarter may have reported since — verify before relying on the current multiple.
         </div>
 
         <div class="grid grid-cols-2 xl:grid-cols-4 gap-3">

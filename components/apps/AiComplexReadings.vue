@@ -1,7 +1,8 @@
 <!-- components/apps/AiComplexReadings.vue -->
 <!-- One readings chart for a single unit: a line per series, the signal's
      amber/red thresholds as reference lines, guided (future-dated) points
-     hollow on a dashed leg. Hovering or focusing a point shows its value.
+     hollow on a dashed leg. Readings that fit no series ("scattered") are
+     neutral dots with no line and no endpoint label. Hovering or focusing a point shows its value.
      The parent keys this per signal, so each selection re-mounts it and the
      draw-on animation replays. -->
 <script setup>
@@ -59,7 +60,7 @@ const unitLabel = computed(() => (props.group.unit === 'index' ? '' : unitSuffix
       <!-- Legend: always present for ≥ 2 series, line keys to mirror the marks -->
       <template v-if="group.series.length > 1">
         <span v-for="s in group.series" :key="s.name" class="inline-flex items-center gap-1.5 text-[11px] text-zinc-400">
-          <span class="inline-block w-3 h-0.5 rounded-full" :style="{ background: s.color }" />{{ s.name }}
+          <span class="inline-block rounded-full" :class="s.scattered ? 'w-1.5 h-1.5' : 'w-3 h-0.5'" :style="{ background: s.color }" />{{ s.name }}
         </span>
       </template>
       <span v-else class="text-[11px] text-zinc-400">{{ group.series[0].name }}</span>
@@ -105,7 +106,7 @@ const unitLabel = computed(() => (props.group.unit === 'index' ? '' : unitSuffix
         </g>
         <!-- endpoint label only -->
         <text :x="s.end.cx + 9" :y="s.end.cy" dy="0.32em" class="ac-late fill-zinc-300 text-[11px] font-medium tabular-nums"
-          v-if="!hover && model.thresholds.every(t => Math.abs(t.y - s.end.cy) > 10)">
+          v-if="!hover && !s.scattered && model.thresholds.every(t => Math.abs(t.y - s.end.cy) > 10)">
           {{ formatValue(s.end.value, group.unit) }}
         </text>
       </g>

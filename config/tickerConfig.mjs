@@ -14,37 +14,45 @@ export const NVDA_CONFIG = {
   baseValueMeta: { asOf: '2026-01-25', source: 'Q4/FY2026 earnings release', verified: true },
   // Rolling trailing-twelve-months non-GAAP diluted EPS for the live P/E point.
   // Construction: sum of the four most recent reported quarters (below).
-  // All figures verified against NVIDIA earnings releases (nvidianews.nvidia.com),
-  // as-reported non-GAAP diluted EPS:
-  //   Q1 FY2026 (ended 2025-04-27): 0.81  — Q1 FY2026 release (0.96 ex-H20; the
-  //                                         charge sits in this DROPPED quarter, so
-  //                                         the as-reported figure is the right one)
-  //   Q2 FY2026 (ended 2025-07-27): 1.05  — Q2 FY2026 release
-  //   Q3 FY2026 (ended 2025-10-26): 1.30  — Q3 FY2026 release
-  //   Q4 FY2026 (ended 2026-01-25): 1.62  — Q4/FY2026 release
-  //   Q1 FY2027 (ended 2026-04-26): 1.87  — Q1 FY2027 release
-  //   Q2 FY2027 (ended 2026-07-26): 2.22  — Q2 FY2027 release (excludes the
-  //                                         $7.8B gain on equity securities
-  //                                         that lifts GAAP EPS to 2.46)
-  // TTM = last four quarters: 1.30 + 1.62 + 1.87 + 2.22 = 7.01.
-  // As of the Q2 FY2027 release (Aug 26, 2026). Distinct from baseValue by design.
+  // All figures verified against NVIDIA earnings releases (nvidianews.nvidia.com).
+  //
+  // Since Q1 FY2027 NVIDIA's non-GAAP measures no longer exclude stock-based
+  // compensation, and each FY2027 release restates the prior-period figures it
+  // shows on that basis. Both are listed; the TTM uses the restated figure
+  // wherever one has been published, so all four quarters share one definition.
+  //                                  as first   restated
+  //                                  reported   (incl. SBC)
+  //   Q1 FY2026 (ended 2025-04-27):    0.81       0.78   — Q1 FY2027 release
+  //   Q2 FY2026 (ended 2025-07-27):    1.05       1.01   — Q2 FY2027 release
+  //   Q3 FY2026 (ended 2025-10-26):    1.30       1.27   — Q3 FY2027 release
+  //   Q4 FY2026 (ended 2026-01-25):    1.62       1.59   — Q1 FY2027 release
+  //   Q1 FY2027 (ended 2026-04-26):    1.87
+  //   Q2 FY2027 (ended 2026-07-26):    2.22  (excludes the $7.8B gain on equity
+  //                                           securities; GAAP EPS was 2.46)
+  //   Q3 FY2027 (ended 2026-10-25):    2.68  (GAAP 2.70)
+  // TTM = last four quarters: 1.59 + 1.87 + 2.22 + 2.68 = 8.36.
+  // (With Q4 FY2026 as first reported, 1.62, it would be 8.39.)
+  // As of the Q3 FY2027 release (Nov 17, 2026). Distinct from baseValue by design.
   // NOTE: the source spreadsheet's "TTM P/E 33.0 @ $225.31" implies ~6.83 TTM EPS,
   // which no combination of filed quarters reproduces — likely a forward/blended
   // cell, flagged upstream. Do not re-derive this field from that anchor.
-  ttmEps: 7.01,
-  ttmEpsMeta: { asOf: '2026-07-26', source: 'Q2 FY2027 earnings release', verified: true },
-  // Consensus non-GAAP EPS after the Q2 FY2027 print: FY2027 (Jan 2027) avg of
-  // 51 analysts, FY2028 avg of 53. The April snapshot was 8.98 / 12.79.
-  forward: { y1: 9.31, y2: 15.68 },
-  forwardMeta: { asOf: '2026-09-29', source: 'Yahoo Finance analyst consensus', verified: true },
+  ttmEps: 8.36,
+  ttmEpsMeta: { asOf: '2026-10-25', source: 'Q3 FY2027 earnings release', verified: true },
+  // Consensus normalized EPS after the Q3 FY2027 print: FY2027 (Jan 2027) avg of
+  // 53 analysts, FY2028 avg of 56. After the Q2 print it was 9.31 / 15.68.
+  forward: { y1: 9.65, y2: 16.62 },
+  forwardMeta: { asOf: '2026-12-16', source: 'Yahoo Finance analyst consensus', verified: true },
   multipleBand: { min: 39.5, max: 58.9 },
   projectionGrowth: 33.6,
+  // rf: 10-year Treasury par yield, 4.84% on 2026-12-15 (Treasury daily yield
+  // curve). It was 4.56%, a mid-2026 level. BX and GOOGL still carry 4.56%.
   // Beta: Blume-adjusted (0.67 × raw + 0.33, the standard correction for raw
-  // betas drifting toward 1) from Yahoo Finance's 5Y monthly raw beta of 2.22
-  // (2026-09-29). Same source and method for NVDA, BX and GOOGL. The previous
-  // unadjusted 2.00 gave d = 15.56%.
-  capm: { rf: 0.0456, erp: 0.055, beta: 1.82 },  // d = 14.57%
-  seedValues: [9.31, 15.68],  // FY2027, FY2028 consensus
+  // betas drifting toward 1) from Yahoo Finance's 5Y monthly raw beta of 2.32
+  // (2026-12-16; it was 2.22 on 2026-09-29, giving 1.82 and d = 14.57%).
+  // Same source and method for NVDA, BX and GOOGL.
+  capm: { rf: 0.0484, erp: 0.055, beta: 1.88 },  // d = 15.18%
+  capmMeta: { rawBeta: 2.32, asOf: '2026-12-16', source: 'Yahoo Finance 5Y monthly beta; Treasury 10-year par yield' },
+  seedValues: [9.65, 16.62],  // FY2027, FY2028 consensus
   growthStages: [
     { years: 3, rate: 0.30 },   // years 3-5
     { years: 5, rate: 0.20 },   // years 6-10
@@ -53,15 +61,32 @@ export const NVDA_CONFIG = {
   // perpetuity at `perpetualGrowth`. Without the perpetuity the model valued
   // nothing past year 20.
   terminal: { growth: 0.15, years: 10, perpetualGrowth: 0.035 },
-  // Q1, Q2 actual; Q3 is company guidance ($108B ± 2%); Q4 is a model input.
-  revenueModel: { q1: 81.6, q2: 96.2, q3: 108, q4: 140 },
+  // Q1–Q3 actual; Q4 is company guidance ($130.0B ± 3%, a 14-week quarter,
+  // assuming no data center compute revenue from China).
+  revenueModel: { q1: 81.6, q2: 96.2, q3: 115.8, q4: 130 },
+  // Revenue → EPS conversion for the revenue model and the implied-revenue
+  // check. Non-GAAP, first nine months of FY2027 (Q3 FY2027 release):
+  //   grossMargin: gross profit $220.1B ÷ revenue $293.7B
+  //   opexShare:   operating expenses $24.5B ÷ gross profit (a share of gross
+  //                profit, not of revenue — that is how the formula applies it)
+  //   taxRate:     1 − net income $164.4B ÷ operating income $195.6B (so it
+  //                nets out other income as well as tax)
+  //   dilutedShares: Q3 FY2027 weighted-average diluted shares, in billions
+  // These reproduce Q3's 2.68. Q4 is guided to a lower 71–72% gross margin, so
+  // the model's FY2027 EPS runs a little above consensus.
+  earningsModel: { grossMargin: 0.75, opexShare: 0.111, taxRate: 0.16, dilutedShares: 24.186 },
+  earningsModelMeta: { asOf: '2026-10-25', source: 'Q3 FY2027 earnings release (nine months)', verified: true },
   // Seeds internal chart/positioning math only. UI shows a skeleton until the
   // live quote resolves — never displayed as a live price, never used for verdicts.
-  priceFallback: 228.40,
+  priceFallback: 119.22,
   // Canonical completed-quarter TTM P/E series (chronological, dated). Single
   // source of truth for the component; the live Current point is derived from
   // price ÷ ttmEps and is never stored here.
   // Dates are NVDA's actual fiscal quarter ends (not calendar month ends).
+  // EPS basis: points through Jan 2026 use the non-GAAP EPS NVIDIA reported at
+  // the time (excluding stock-based compensation); Apr and Jul 2026 mix that
+  // with FY2027 quarters that include it; from Oct 2026 all four quarters are
+  // on the current definition. The definitions differ by about 2% of EPS.
   historicalMultiple: [
     { label: 'Oct 2024', date: '2024-10-27', value: 62.24 },
     { label: 'Jan 2025', date: '2025-01-26', value: 47.40 },
@@ -71,6 +96,7 @@ export const NVDA_CONFIG = {
     { label: 'Jan 2026', date: '2026-01-25', value: 47.31 },
     { label: 'Apr 2026', date: '2026-04-26', value: 40.70 },
     { label: 'Jul 2026', date: '2026-07-26', value: 29.51 },  // $206.84 close (Jul 24) ÷ 7.01 TTM
+    { label: 'Oct 2026', date: '2026-10-25', value: 25.23 },  // $210.96 close (Oct 23) ÷ 8.36 TTM
   ],
   sliderConfig: {
     sections: [
@@ -108,7 +134,7 @@ export const NVDA_CONFIG = {
       label: 'Bear',
       description: 'Deceleration begins in FY2028. Multiple compresses to '
                  + 'the low end of the historical range.',
-      seedValues: [9.31],
+      seedValues: [9.65],
       growthStages: [
         { years: 1, rate: 0.25 },
         { years: 3, rate: 0.12 },
@@ -121,9 +147,9 @@ export const NVDA_CONFIG = {
     base: {
       label: 'Base',
       description: 'Consensus through FY2028, then decelerating toward a '
-                 + 'mature growth rate. Multiple band floor is the '
-                 + 'Qtr-12 P/E trend estimate of 29.4x.',
-      seedValues: [9.31, 15.68],
+                 + 'mature growth rate. Multiple band floor was the '
+                 + 'Qtr-12 P/E trend estimate (29.4x) when the band was last set.',
+      seedValues: [9.65, 16.62],
       growthStages: [
         { years: 3, rate: 0.20 },
         { years: 5, rate: 0.12 }
@@ -137,7 +163,7 @@ export const NVDA_CONFIG = {
       description: 'Sustained hyper-growth: 30% for three years, then 20%, '
                  + 'with a 15% terminal. The ceiling case — no scenario '
                  + 'models above it.',
-      seedValues: [9.31, 15.68],
+      seedValues: [9.65, 16.62],
       growthStages: [
         { years: 3, rate: 0.30 },
         { years: 5, rate: 0.20 }
@@ -358,6 +384,10 @@ export const TICKER_CONFIG = {
 // ─── Staleness guard ─────────────────────────────────────────────────────────
 // 100 rather than 90 gives a grace period past quarter-end for the release itself.
 export const STALENESS_THRESHOLD_DAYS = 100
+// Reported results are dated by fiscal quarter end, and the next quarter's
+// release lands about 110–125 days after that (91–98 days to the next quarter
+// end, then 3–4 weeks to the release). Past this, a quarter has been missed.
+export const RESULTS_STALENESS_DAYS = 125
 
 /** Whole days elapsed since an ISO date (UTC-parsed). */
 export function daysSince(isoDate, now = new Date()) {
@@ -378,10 +408,28 @@ export function mostRecentAsOf(ticker, config = TICKER_CONFIG) {
   return dates.length ? dates.sort().at(-1) : null  // ISO dates sort lexicographically
 }
 
-/** True when the newest financial input is older than the staleness threshold. */
+/** Quarter end of the latest reported results behind the live multiple. */
+export function resultsAsOf(ticker, config = TICKER_CONFIG) {
+  const cfg = config[ticker]
+  return cfg?.ttmEpsMeta?.asOf ?? cfg?.ttmDePerShareMeta?.asOf ?? null
+}
+
+/**
+ * The date the staleness note should cite, or null when the inputs are current.
+ * Two tests: the reported results are a quarter behind (a newer consensus
+ * snapshot must not hide a missed earnings release), or nothing at all has
+ * been refreshed within the general threshold.
+ */
+export function staleAsOf(ticker, now = new Date(), config = TICKER_CONFIG) {
+  const results = resultsAsOf(ticker, config)
+  if (results != null && daysSince(results, now) > RESULTS_STALENESS_DAYS) return results
+  const newest = mostRecentAsOf(ticker, config)
+  return newest != null && daysSince(newest, now) > STALENESS_THRESHOLD_DAYS ? newest : null
+}
+
+/** True when a ticker's financial inputs are stale by either test above. */
 export function isStale(ticker, now = new Date(), config = TICKER_CONFIG) {
-  const asOf = mostRecentAsOf(ticker, config)
-  return asOf != null && daysSince(asOf, now) > STALENESS_THRESHOLD_DAYS
+  return staleAsOf(ticker, now, config) != null
 }
 
 /**
