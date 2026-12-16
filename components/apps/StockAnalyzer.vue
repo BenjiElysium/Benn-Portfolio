@@ -4,6 +4,7 @@ import { buildProjectionChart } from '~/composables/useProjectionChart.js'
 import {
   computeHistoricalStats,
   computeLinearTrend,
+  gainLinkStats,
   computeStagedDCF,
   getVerdict,
 } from '~/composables/useStockValuation.js'
@@ -128,59 +129,12 @@ const nHistPE = computed(() => {
 const BX_LATEST_DE_SOURCE = {
   label: TICKER_CONFIG.BX.ttmDeLabel,
   dePerShare: TICKER_CONFIG.BX.ttmDePerShare,
-  source: 'Blackstone Q2 2026 earnings release',
+  source: `Blackstone ${TICKER_CONFIG.BX.ttmDeQuarter.label} earnings release`,
+  quarter: TICKER_CONFIG.BX.ttmDeQuarter,
 }
-const BX_HIST_PDE = [
-  // Quarter-end close (Yahoo Finance) ÷ LTM DE/share from that quarter's release:
-  // Q2 2026 $117.67 ÷ 6.15, Q1 2026 $114.99 ÷ 5.84.
-  { label: 'Q2 2026', value: 19.13 },
-  { label: 'Q1 2026', value: 19.69 },
-  { label: 'Q4 2025', value: 27.36 },
-  { label: 'Q3 2025', value: 27.64 },
-  { label: 'Q2 2025', value: 30.96 },
-  { label: 'Q1 2025', value: 29.84 },
-  { label: 'Q4 2024', value: 29.34 },
-  { label: 'Q3 2024', value: 37.10 },
-  { label: 'Q2 2024', value: 37.73 },
-  { label: 'Q1 2024', value: 31.04 },
-  { label: 'Q4 2023', value: 33.23 },
-  { label: 'Q3 2023', value: 33.22 },
-  { label: 'Q2 2023', value: 27.43 },
-  { label: 'Q1 2023', value: 23.11 },
-  { label: 'Q4 2022', value: 19.14 },
-  { label: 'Q3 2022', value: 14.33 },
-  { label: 'Q2 2022', value: 14.40 },
-  { label: 'Q1 2022', value: 15.12 },
-  { label: 'Q4 2021', value: 23.66 },
-  { label: 'Q3 2021', value: 27.09 },
-  { label: 'Q2 2021', value: 27.70 },
-  { label: 'Q1 2021', value: 27.34 },
-  { label: 'Q4 2020', value: 23.55 },
-  { label: 'Q3 2020', value: 24.38 },
-  { label: 'Q2 2020', value: 23.23 },
-  { label: 'Q1 2020', value: 25.89 },
-  { label: 'Q4 2019', value: 19.66 },
-  { label: 'Q3 2019', value: 24.38 },
-  { label: 'Q2 2019', value: 21.62 },
-  { label: 'Q1 2019', value: 18.24 },
-  { label: 'Q4 2018', value: 13.69 },
-  { label: 'Q3 2018', value: 11.79 },
-  { label: 'Q2 2018', value: 13.38 },
-  { label: 'Q1 2018', value: 12.32 },
-  { label: 'Q4 2017', value: 12.46 },
-  { label: 'Q3 2017', value: 10.08 },
-  { label: 'Q2 2017', value: 12.23 },
-  { label: 'Q1 2017', value: 12.38 },
-  { label: 'Q4 2016', value: 11.96 },
-  { label: 'Q3 2016', value: 15.12 },
-  { label: 'Q2 2016', value: 13.07 },
-  { label: 'Q1 2016', value: 11.99 },
-  { label: 'Q4 2015', value: 11.25 },
-  { label: 'Q3 2015', value:  9.10 },
-  { label: 'Q2 2015', value:  9.28 },
-  { label: 'Q1 2015', value: 12.19 },
-  { label: 'Q4 2014', value: 12.43 },
-]
+// Quarter-end close (Yahoo Finance) ÷ LTM DE/share from that quarter's release,
+// newest first. Kept in config (historicalMultiple) with the other BX inputs.
+const BX_HIST_PDE = TICKER_CONFIG.BX.historicalMultiple
 
 const BX_DE_VS_GAIN = [
   // DE/share is Blackstone non-GAAP DE per common share. Capital gain excludes distributions.
@@ -239,21 +193,6 @@ const GOOGL_EPS_VS_GAIN = [
   { year: '2024', eps:  38.62, cap:  35.51 },
   { year: '2025', eps:  34.45, cap:  65.35 },
 ]
-
-const NVDA_YAHOO_EPS_ESTIMATE_SEED = {
-  fy2027: 8.94,
-  fy2028: 12.65,
-}
-
-const GOOGL_YAHOO_EPS_ESTIMATE_SEED = {
-  y2026: 14.24,
-  y2027: 14.49,
-}
-
-const BX_DE_ESTIMATE_SEED = {
-  y2026: 6.33,
-  y2027: 7.90,
-}
 
 // ─── Computed getters/setters over reactive stores ──────────────
 // Store is the single source of truth. Computed refs expose store fields.
@@ -714,9 +653,42 @@ const nScenarioFloors = computed(() => {
 // Revenue → EPS bridge, from the latest reported non-GAAP income statement
 // (config earningsModel). Net margin = GM × (1 − opex share of gross profit)
 // × (1 − tax); EPS per $1B of revenue = net margin ÷ diluted shares (B).
-const nCapmNote = {
-  raw: TICKER_CONFIG.NVDA.capmMeta.rawBeta.toFixed(2),
-  beta: TICKER_CONFIG.NVDA.capm.beta.toFixed(2),
+// EPS-vs-price figures for the evidence card, computed from the yearly table
+// it charts (EPS_VS_GAIN) so they move when a row does.
+const N_GAIN_LINK = gainLinkStats(EPS_VS_GAIN.map(d => ({ x: d.eps, y: d.cap })))
+const nGainLink = {
+  years: N_GAIN_LINK.n,
+  correlation: N_GAIN_LINK.correlation.toFixed(2),
+  slope: N_GAIN_LINK.slope.toFixed(2),
+  epsCagr: N_GAIN_LINK.xCagr.toFixed(0),
+  priceCagr: N_GAIN_LINK.yCagr.toFixed(0),
+}
+const G_GAIN_LINK = gainLinkStats(GOOGL_EPS_VS_GAIN.map(d => ({ x: d.eps, y: d.cap })))
+const gGainLink = {
+  correlation: G_GAIN_LINK.correlation.toFixed(2),
+  slope: G_GAIN_LINK.slope.toFixed(2),
+}
+const longDate = iso => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+const nCaveat = TICKER_CONFIG.NVDA.caveat
+  ? { ...TICKER_CONFIG.NVDA.caveat, formatted: longDate(TICKER_CONFIG.NVDA.caveat.asOf) }
+  : null
+const nBandsSet = {
+  formatted: longDate(TICKER_CONFIG.NVDA.multipleBandMeta.asOf),
+  pe: TICKER_CONFIG.NVDA.multipleBandMeta.peAtReset.toFixed(1),
+}
+const capmNoteFor = ticker => ({
+  raw: TICKER_CONFIG[ticker].capmMeta.rawBeta.toFixed(2),
+  beta: TICKER_CONFIG[ticker].capm.beta.toFixed(2),
+})
+const nCapmNote = capmNoteFor('NVDA')
+const bCapmNote = capmNoteFor('BX')
+const gCapmNote = capmNoteFor('GOOGL')
+// Default consensus step for the GOOGL note (config values, not the sliders).
+const G_FORWARD = TICKER_CONFIG.GOOGL.forward
+const gConsensusStep = {
+  y1: G_FORWARD.y1.toFixed(2),
+  y2: G_FORWARD.y2.toFixed(2),
+  growth: ((G_FORWARD.y2 / G_FORWARD.y1 - 1) * 100).toFixed(1),
 }
 const N_EARNINGS = TICKER_CONFIG.NVDA.earningsModel
 const N_NET_MARGIN = N_EARNINGS.grossMargin * (1 - N_EARNINGS.opexShare) * (1 - N_EARNINGS.taxRate)
@@ -1001,7 +973,7 @@ const bDeGainSeries = computed(() => [
     distYield: pctPoint(bYld1.value),
     expectedPrice: bExpectedPrice1.value,
     projected: true,
-    source: 'DE slider / LTM Q1 2026 base',
+    source: `DE slider / ${BX_LATEST_DE_SOURCE.label} base`,
     priceSource: 'P/DE midpoint target',
   },
   {
@@ -1119,8 +1091,9 @@ const gDcfBreakdown = computed(() => {
 const gVsFloor = computed(() => (gFloor.value - googlPrice.value) / googlPrice.value)
 
 // Revenue model — FY2026 (calendar 2026)
-// Effective net margin from Q4 2025 actuals: ~$2.15 EPS on $96.5B rev → ~27.4% net
-// gm=0.58, ox=0.449 → operating margin 31.9%, tax 14%, 12.3B shares
+// Fixed ratios (not refit each quarter): gm=0.58, ox=0.449 → operating margin
+// 31.9%, tax 14% → ~27.5% net, 12.3B shares. The card's note shows how far the
+// result sits from consensus.
 const gRevs        = computed(() => [gR1.value, gR2.value, gR3.value, gR4.value])
 const gRevTotal    = computed(() => gRevs.value.reduce((a, b) => a + b, 0))
 const gQEPS        = computed(() => {
@@ -2401,10 +2374,16 @@ watch(watchlist, () => {
           </div>
         </div>
 
+        <!-- What the model cannot see (config: NVDA.caveat) -->
+        <div v-if="nCaveat" class="staleness-note model-caveat">
+          <strong>{{ nCaveat.title }}.</strong> {{ nCaveat.text }}
+          <span class="model-caveat-date">As of {{ nCaveat.formatted }}. See the <NuxtLink to="/apps/ai-complex" class="underline">AI Complex board</NuxtLink> for the signals behind this.</span>
+        </div>
+
         <!-- ── Scenario presets ───────────────────────────────────── -->
         <div class="card">
           <div class="card-title">Scenario presets — reconfigure the model</div>
-          <div class="insight">Quick-load predefined scenarios: growth rates, terminal assumptions, and P/E multiples. Each preset applies a complete configuration to the DCF and valuation models. Click to apply; sliders adjust independently afterward.
+          <div class="insight">Quick-load predefined scenarios: growth rates, terminal assumptions, and P/E multiples. Each preset applies a complete configuration to the DCF and valuation models. Click to apply; sliders adjust independently afterward. P/E bands were last set {{ nBandsSet.formatted }}, when the stock traded at {{ nBandsSet.pe }}&times; trailing earnings.
             <span v-if="nActiveScenario.active" class="ml-2 text-zinc-400">
               Active: <strong>{{ nScenarioButtonLabel }}</strong>
               <button type="button" @click="applyNVDAScenario(nActiveScenario.active)" class="ml-1 text-blue-400 hover:text-blue-300 underline text-[12px]" v-if="nActiveScenario.isDirty">reset to {{ TICKER_CONFIG.NVDA.scenarios[nActiveScenario.active].label }}</button>
@@ -2698,26 +2677,26 @@ watch(watchlist, () => {
         <!-- ── EPS drives price card ───────────────────────────── -->
         <div class="card">
           <div class="card-title">EPS / normalized EPS drives price &mdash; historical evidence (FY2017&ndash;FY2026)</div>
-          <div class="insight">From FY2017 to present, EPS and stock price CAGR are near-identical (70% vs 72%). Every 1% EPS gain translates to ~0.42% price rise. The multiple is earned, not speculative.</div>
+          <div class="insight">Over the {{ nGainLink.years }} years shown, EPS and the share price compounded at about the same rate ({{ nGainLink.epsCagr }}% and {{ nGainLink.priceCagr }}% a year). Year to year the link is much looser: the correlation of annual changes is {{ nGainLink.correlation }}, and in FY2023 and FY2026 the two moved in opposite directions. Figures are computed from the table charted below.</div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-1">
             <div class="tcard hero">
               <div class="tlabel">EPS / Price correlation</div>
-              <div class="tprice">71%</div>
-              <div class="tret">FY2017–present</div>
+              <div class="tprice">{{ nGainLink.correlation }}</div>
+              <div class="tret">annual changes, FY2017–present</div>
             </div>
             <div class="tcard hero">
               <div class="tlabel">Price beta to EPS</div>
-              <div class="tprice">0.42&times;</div>
-              <div class="tret">per 1% EPS gain</div>
+              <div class="tprice">{{ nGainLink.slope }}&times;</div>
+              <div class="tret">price points per 1 point of EPS growth</div>
             </div>
             <div class="tcard">
-              <div class="tlabel">EPS CAGR (11yr)</div>
-              <div class="tprice">~70%</div>
+              <div class="tlabel">EPS CAGR ({{ nGainLink.years }}yr)</div>
+              <div class="tprice">~{{ nGainLink.epsCagr }}%</div>
             </div>
             <div class="tcard">
-              <div class="tlabel">Price CAGR (11yr)</div>
-              <div class="tprice">~72%</div>
+              <div class="tlabel">Price CAGR ({{ nGainLink.years }}yr)</div>
+              <div class="tprice">~{{ nGainLink.priceCagr }}%</div>
             </div>
           </div>
 
@@ -2843,7 +2822,7 @@ watch(watchlist, () => {
             <span class="legend-item"><span class="legend-fill" />22&ndash;29&times; fair range</span>
             <span class="legend-item"><span class="legend-dash" style="border-color:#888780" />All-time avg ({{ bxHistAvg.toFixed(1) }}&times;)</span>
           </div>
-          <p class="note">Latest DE checked against Blackstone Q1 2026 earnings release: DE was $1.36/share in Q1 and $5.84/share over the LTM. Q4 2025 uses FY2025 DE/share of $5.57 and year-end price. 22&times;&ndash;29&times; range sourced from 10-year DE growth analysis.</p>
+          <p class="note">Latest DE checked against the {{ BX_LATEST_DE_SOURCE.source }}: DE was {{ dlr(BX_LATEST_DE_SOURCE.quarter.dePerShare) }}/share in {{ BX_LATEST_DE_SOURCE.quarter.label }} and {{ dlr(BX_LATEST_DE_SOURCE.dePerShare) }}/share over the LTM. Q4 2025 uses FY2025 DE/share of $5.57 and year-end price. 22&times;&ndash;29&times; range sourced from 10-year DE growth analysis.</p>
         </div>
 
         <!-- P/DE Projection -->
@@ -2879,7 +2858,7 @@ watch(watchlist, () => {
         <!-- BX DCF -->
         <div class="card">
           <div class="card-title">Staged DCF (DpS-based) &mdash; intrinsic floor</div>
-          <div class="insight">This uses Distributions per Share (not DE): consensus DpS for 2 years, {{ TICKER_CONFIG.BX.growthStages.map(s => `${s.years} years at ${+(s.rate * 100).toFixed(1)}%`).join(', then ') }}, then a {{ TICKER_CONFIG.BX.terminal.years }}-year fade at {{ +(TICKER_CONFIG.BX.terminal.growth * 100).toFixed(1) }}% (Rx formula) followed by growth of {{ +(TICKER_CONFIG.BX.terminal.perpetualGrowth * 100).toFixed(1) }}% a year in perpetuity &mdash; all discounted back at {{ bD }}%.</div>
+          <div class="insight">This uses Distributions per Share (not DE): two years of DpS at the payout ratio applied to consensus DE, {{ TICKER_CONFIG.BX.growthStages.map(s => `${s.years} years at ${+(s.rate * 100).toFixed(1)}%`).join(', then ') }}, then a {{ TICKER_CONFIG.BX.terminal.years }}-year fade at {{ +(TICKER_CONFIG.BX.terminal.growth * 100).toFixed(1) }}% (Rx formula) followed by growth of {{ +(TICKER_CONFIG.BX.terminal.perpetualGrowth * 100).toFixed(1) }}% a year in perpetuity &mdash; all discounted back at {{ bD }}%.</div>
           <div class="insight">Current breakdown: {{ dlr(bDcfFull.intrinsic - bDcfFull.pvTerminal) }} from discounted year 1&ndash;10 DpS + {{ dlr(bDcfFull.pvFade) }} from the fade years + {{ dlr(bDcfFull.pvPerpetual) }} from the perpetuity = {{ dlr(bFloor) }}. Value beyond year 10 is {{ (bTerminalPercent * 100).toFixed(0) }}% of the floor.</div>
           <div v-if="bTerminalDiverges" class="insight" style="background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e;">
             <strong>⚠️ Divergent terminal:</strong> Fade growth ({{ +(TICKER_CONFIG.BX.terminal.growth * 100).toFixed(1) }}%) is at or above the discount rate ({{ bD }}%), so each added fade year adds value. The fade length is a material assumption; lower beta or rf to see this.
@@ -2966,7 +2945,7 @@ watch(watchlist, () => {
           <div class="gterm"><span class="gterm-name">DE (distributable earnings)</span><span class="gterm-def">The cash BX actually generates and can pay out. All Wall Street analysts use DE when valuing Blackstone.</span></div>
           <div class="gterm"><span class="gterm-name">DpS (distributions per share)</span><span class="gterm-def">The cash Blackstone actually pays out to shareholders, per share. Equal to DE &times; payout ratio &mdash; DE is what it earns; DpS is what it pays. The staged DCF discounts DpS, not DE.</span></div>
           <div class="gterm"><span class="gterm-name">P/DE multiple</span><span class="gterm-def">Price-to-distributable-earnings &mdash; BX's equivalent of a P/E ratio.</span></div>
-          <div class="gterm"><span class="gterm-name">CAPM</span><span class="gterm-def">Capital Asset Pricing Model &mdash; sets the discount rate from market inputs: d = risk-free rate + beta &times; equity risk premium (currently {{ bD }}%). Beta is Blume-adjusted (0.67 &times; raw 1.56 + 0.33 = 1.38). Edit rf, erp, and beta in the DCF card.</span></div>
+          <div class="gterm"><span class="gterm-name">CAPM</span><span class="gterm-def">Capital Asset Pricing Model &mdash; sets the discount rate from market inputs: d = risk-free rate + beta &times; equity risk premium (currently {{ bD }}%). Beta is Blume-adjusted (0.67 &times; raw {{ bCapmNote.raw }} + 0.33 = {{ bCapmNote.beta }}). Edit rf, erp, and beta in the DCF card.</span></div>
           <div class="gterm"><span class="gterm-name">Payout ratio</span><span class="gterm-def">The percentage of DE paid out to shareholders as cash distributions. BX historically pays ~85%.</span></div>
           <div class="gterm"><span class="gterm-name">Distribution</span><span class="gterm-def">Cash paid regularly to shareholders. Equal to DE &times; payout ratio. The yield component of total return.</span></div>
           <div class="gterm"><span class="gterm-name">Total return</span><span class="gterm-def">Price appreciation plus yield (distributions received). For BX, yield is a meaningful part of the investment case.</span></div>
@@ -3099,7 +3078,7 @@ watch(watchlist, () => {
         <div class="card">
           <div class="card-title">Staged DCF &mdash; intrinsic floor</div>
           <div class="insight">This is a present-value estimate, not a price target. It grows EPS in two stages (20% for 5 years, then 12% for 5 years), then values everything after year 10 as a {{ TICKER_CONFIG.GOOGL.terminal.years }}-year fade at {{ +(TICKER_CONFIG.GOOGL.terminal.growth * 100).toFixed(1) }}% (Rx formula) followed by growth of {{ +(TICKER_CONFIG.GOOGL.terminal.perpetualGrowth * 100).toFixed(1) }}% a year in perpetuity &mdash; all discounted back at {{ gD }}%.</div>
-          <div class="insight">Discount rate: <strong>{{ gD }}%</strong> from CAPM &mdash; {{ (TICKER_CONFIG.GOOGL.capm.rf * 100).toFixed(2) }}% risk-free + beta {{ TICKER_CONFIG.GOOGL.capm.beta.toFixed(2) }} &times; {{ (TICKER_CONFIG.GOOGL.capm.erp * 100).toFixed(1) }}% equity risk premium. Beta is Blume-adjusted from a raw 5-year beta of 1.23. Growth inputs are provisional estimates and have not yet been through a full analysis.</div>
+          <div class="insight">Discount rate: <strong>{{ gD }}%</strong> from CAPM &mdash; {{ (TICKER_CONFIG.GOOGL.capm.rf * 100).toFixed(2) }}% risk-free + beta {{ TICKER_CONFIG.GOOGL.capm.beta.toFixed(2) }} &times; {{ (TICKER_CONFIG.GOOGL.capm.erp * 100).toFixed(1) }}% equity risk premium. Beta is Blume-adjusted from a raw 5-year beta of {{ gCapmNote.raw }}. Growth inputs are provisional estimates and have not yet been through a full analysis.</div>
           <div v-if="gTerminalDiverges" class="insight" style="background: #fef3c7; border-left: 4px solid #f59e0b; color: #92400e;">
             <strong>⚠️ Divergent terminal:</strong> Terminal growth ({{ (TICKER_CONFIG.GOOGL.terminal.growth * 100).toFixed(1) }}%) exceeds discount rate ({{ gD }}%), so terminal value grows with each additional year. Terminal value represents ~{{ (gTerminalPercent * 100).toFixed(0) }}% of intrinsic floor.
           </div>
@@ -3149,13 +3128,13 @@ watch(watchlist, () => {
             <span class="legend-item"><span class="legend-line" style="background:#378ADD" />Revenue ($B)</span>
             <span class="legend-item"><span class="legend-line" style="background:#BA7517" />Quarterly EPS (right axis)</span>
           </div>
-          <p class="note">58% gross margin &middot; 44.9% opex/gross &middot; 14% tax &middot; 12.3B diluted shares. Calibrated to Q4 2025 actuals ($96.5B rev, $2.15 EPS).</p>
+          <p class="note">58% gross margin &middot; 44.9% opex/gross &middot; 14% tax &middot; 12.3B diluted shares. These ratios are fixed, not refit each quarter. Q1&ndash;Q3 revenue is reported; Q4 is analyst consensus. With the revenue shown, the model gives {{ dlr(gRevEPSTotal) }} for 2026 against a consensus of {{ dlr(G_FORWARD.y1) }} excluding gains and losses on equity securities.</p>
         </div>
 
         <!-- ── EPS drives price card ───────────────────────────── -->
         <div class="card">
           <div class="card-title">EPS / normalized EPS drives price &mdash; historical evidence (2017&ndash;2025)</div>
-          <div class="insight">GOOGL's EPS and stock price track each other more tightly than NVDA &mdash; higher correlation, beta closer to 1.0. Fiscal year = calendar year, so no lag between EPS reporting period and price return.</div>
+          <div class="insight">GOOGL's EPS and share price have moved together more closely than NVDA's: the correlation of annual changes is {{ gGainLink.correlation }} (NVDA {{ nGainLink.correlation }}), and price moved {{ gGainLink.slope }} points per point of EPS growth (NVDA {{ nGainLink.slope }}). Fiscal year = calendar year, so no lag between EPS reporting period and price return. Figures are computed from the table charted below.</div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-1">
             <div class="tcard hero">
@@ -3189,7 +3168,7 @@ watch(watchlist, () => {
           </div>
           <p class="note">2022: EPS fell &minus;21%, stock fell &minus;39% &mdash; market overcorrected, setting up the +58% rebound in 2023 on +27% EPS growth.</p>
           <p class="note">2021: EPS surged +91% but stock gained only +65% &mdash; the market had already priced in growth ahead of earnings, mirror image of NVDA&apos;s 2023.</p>
-          <p class="note">Yahoo consensus currently implies a near-flat 2027 EPS step: $14.24 in 2026 to $14.49 in 2027, or roughly +1.8% growth.</p>
+          <p class="note">Consensus, excluding gains and losses on equity securities, steps from ${{ gConsensusStep.y1 }} in 2026 to ${{ gConsensusStep.y2 }} in 2027, about +{{ gConsensusStep.growth }}%. Reported 2026 EPS will look very different because it includes those gains and losses.</p>
           <p class="note">Projected years use Yahoo normalized consensus EPS seeds as slider defaults, with capital gain based on midpoint target prices from the current P/E range.</p>
         </div>
 
@@ -3203,8 +3182,8 @@ watch(watchlist, () => {
           <div class="gterm"><span class="gterm-name">Forward EPS</span><span class="gterm-def">Analyst consensus estimate of EPS over the next 12 months.</span></div>
           <div class="gterm"><span class="gterm-name">P/E multiple</span><span class="gterm-def">Price-to-earnings &mdash; how much investors pay per $1 of earnings. GOOGL's range is more stable than NVDA's (20&ndash;35&times; for most of the post-2017 period).</span></div>
           <div class="gterm"><span class="gterm-name">Staged DCF</span><span class="gterm-def">A discounted cash flow model with two staged growth phases (20% for 5 years, then 12% for 5 years), discounted at rate d, with an Rx-derived terminal value rather than a fixed exit multiple.</span></div>
-          <div class="gterm"><span class="gterm-name">Discount rate d</span><span class="gterm-def">{{ gD }}% from CAPM: rf + beta &times; equity risk premium. Beta is Blume-adjusted (0.67 &times; raw 1.23 + 0.33 = 1.15), the standard correction for raw betas drifting toward 1. Read-only here.</span></div>
-          <div class="gterm"><span class="gterm-name">TTM P/E</span><span class="gterm-def">Price divided by trailing-twelve-month EPS (excluding unrealized equity-stake gains) &mdash; the live &ldquo;Current&rdquo; point on the historical chart.</span></div>
+          <div class="gterm"><span class="gterm-name">Discount rate d</span><span class="gterm-def">{{ gD }}% from CAPM: rf + beta &times; equity risk premium. Beta is Blume-adjusted (0.67 &times; raw {{ gCapmNote.raw }} + 0.33 = {{ gCapmNote.beta }}), the standard correction for raw betas drifting toward 1. Read-only here.</span></div>
+          <div class="gterm"><span class="gterm-name">TTM P/E</span><span class="gterm-def">Price divided by trailing-twelve-month EPS (excluding gains and losses on equity stakes) &mdash; the live &ldquo;Current&rdquo; point on the historical chart.</span></div>
           <div class="gterm"><span class="gterm-name">Fiscal year end</span><span class="gterm-def">December 31 &mdash; unlike NVDA (late January), GOOGL's fiscal year aligns with the calendar year. No offset needed between EPS period and stock return period.</span></div>
           <div class="gterm"><span class="gterm-name">Intrinsic floor</span><span class="gterm-def">The minimum GOOGL should be worth based on future EPS discounted to today's dollars. A margin-of-safety check, not a price target.</span></div>
         </div>
@@ -3587,5 +3566,12 @@ tr:hover td { background: var(--c-bg2); }
   line-height: 1.5;
   padding: 10px 14px;
   border-radius: 6px;
+}
+.model-caveat strong { font-weight: 600; }
+.model-caveat-date {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  opacity: 0.8;
 }
 </style>

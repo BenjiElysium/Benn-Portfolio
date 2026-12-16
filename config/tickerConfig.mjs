@@ -42,10 +42,40 @@ export const NVDA_CONFIG = {
   // 53 analysts, FY2028 avg of 56. After the Q2 print it was 9.31 / 15.68.
   forward: { y1: 9.65, y2: 16.62 },
   forwardMeta: { asOf: '2026-12-16', source: 'Yahoo Finance analyst consensus', verified: true },
-  multipleBand: { min: 39.5, max: 58.9 },
+  // Default band = the Base scenario's (applied on load). How the three
+  // scenario bands were set is in multipleBandMeta below.
+  multipleBand: { min: 20.0, max: 25.0 },
+  // The scenario bands were re-set on 2026-12-16, after the stock fell from
+  // $210.96 (Oct 23) to about $119 and the TTM multiple from 25.2x to 14.2x.
+  // The old bands (bear 25-33x, base 29-40x, bull 37-48x) were anchored to
+  // 2024-2025 multiples the stock no longer trades near. Each band is now
+  // tied to a dated, observable multiple:
+  //   today   = 14.2x  ($119.06 ÷ 8.36 TTM, Dec 16, 2026)
+  //   October = 25.2x  (last quarter end before the November events)
+  //   July    = 29.5x  (the quarter end before that)
+  //   bear 12-16x: the multiple stays about where it is (today ± 15%); the
+  //                Qtr-12 trend estimate, 14.9x, falls inside it
+  //   base 20-25x: recovers from halfway back (19.7x) up to October's level
+  //   bull 25-30x: back to the July-October 2026 range
+  // These are judgment calls, not statistics. Change them here.
+  multipleBandMeta: { asOf: '2026-12-16', peAtReset: 14.2 },
+  // What the model cannot see: shown under the verdict. Facts from NVIDIA's
+  // 8-K of Nov 23, 2026 and Q3 FY2027 10-Q (filed Dec 9, 2026) and S&P's
+  // Nov 25 action. Update or remove it as the situation changes.
+  caveat: {
+    asOf: '2026-12-16',
+    title: 'What this model does not price',
+    text: 'The verdict compares price with earnings. It does not weigh governance or legal risk. '
+        + 'In November 2026 NVIDIA\u2019s CEO resigned and was reinstated on November 23. The company '
+        + 'filed its third-quarter 10-Q late, on December 9, reporting four material weaknesses in '
+        + 'internal control and no restatement, and disclosed investigations by the SEC, the Justice '
+        + 'Department, the Commerce Department and several states. S&P placed its AA rating on '
+        + 'CreditWatch negative on November 25. The share price fell from $210.96 on October 23 to '
+        + 'about $119. A low multiple may be the market pricing those risks.',
+  },
   projectionGrowth: 33.6,
   // rf: 10-year Treasury par yield, 4.84% on 2026-12-15 (Treasury daily yield
-  // curve). It was 4.56%, a mid-2026 level. BX and GOOGL still carry 4.56%.
+  // curve). It was 4.56%, a mid-2026 level. BX and GOOGL use the same rate.
   // Beta: Blume-adjusted (0.67 × raw + 0.33, the standard correction for raw
   // betas drifting toward 1) from Yahoo Finance's 5Y monthly raw beta of 2.32
   // (2026-12-16; it was 2.22 on 2026-09-29, giving 1.82 and d = 14.57%).
@@ -105,8 +135,8 @@ export const NVDA_CONFIG = {
         items: [
           { key: 'y1', label: '1-year forward EPS', min: 5, max: 15, step: 0.01, fmt: 'dlr' },
           { key: 'y2', label: '2-year forward EPS', min: 5, max: 20, step: 0.01, fmt: 'dlr' },
-          { key: 'minMultiple', label: 'Min P/E multiple', min: 15, max: 80, step: 0.1, fmt: 'multiple' },
-          { key: 'maxMultiple', label: 'Max P/E multiple', min: 15, max: 120, step: 0.1, fmt: 'multiple' },
+          { key: 'minMultiple', label: 'Min P/E multiple', min: 8, max: 80, step: 0.1, fmt: 'multiple' },
+          { key: 'maxMultiple', label: 'Max P/E multiple', min: 8, max: 120, step: 0.1, fmt: 'multiple' },
           { key: 'projGrowth', label: 'Projection growth g', min: 10, max: 80, step: 0.1, fmt: 'percent' },
         ],
       },
@@ -132,8 +162,8 @@ export const NVDA_CONFIG = {
   scenarios: {
     bear: {
       label: 'Bear',
-      description: 'Deceleration begins in FY2028. Multiple compresses to '
-                 + 'the low end of the historical range.',
+      description: 'Deceleration begins in FY2028. The multiple stays about '
+                 + 'where the market has put it since November 2026 (12\u201316x).',
       seedValues: [9.65],
       growthStages: [
         { years: 1, rate: 0.25 },
@@ -141,35 +171,35 @@ export const NVDA_CONFIG = {
         { years: 5, rate: 0.05 }
       ],
       terminal: { growth: 0.04, years: 10, perpetualGrowth: 0.035 },
-      multipleBand: { min: 25.0, max: 33.0 }
+      multipleBand: { min: 12.0, max: 16.0 }
     },
 
     base: {
       label: 'Base',
       description: 'Consensus through FY2028, then decelerating toward a '
-                 + 'mature growth rate. Multiple band floor was the '
-                 + 'Qtr-12 P/E trend estimate (29.4x) when the band was last set.',
+                 + 'mature growth rate. The multiple recovers part of the way '
+                 + 'to its October 2026 level (20\u201325x).',
       seedValues: [9.65, 16.62],
       growthStages: [
         { years: 3, rate: 0.20 },
         { years: 5, rate: 0.12 }
       ],
       terminal: { growth: 0.08, years: 10, perpetualGrowth: 0.035 },
-      multipleBand: { min: 29.0, max: 40.0 }
+      multipleBand: { min: 20.0, max: 25.0 }
     },
 
     bull: {
       label: 'Bull',
       description: 'Sustained hyper-growth: 30% for three years, then 20%, '
-                 + 'with a 15% terminal. The ceiling case — no scenario '
-                 + 'models above it.',
+                 + 'with a 15% terminal. The multiple returns to its mid-2026 '
+                 + 'range (25\u201330x). The ceiling case — no scenario models above it.',
       seedValues: [9.65, 16.62],
       growthStages: [
         { years: 3, rate: 0.30 },
         { years: 5, rate: 0.20 }
       ],
       terminal: { growth: 0.15, years: 10, perpetualGrowth: 0.035 },
-      multipleBand: { min: 37.28, max: 47.85 }
+      multipleBand: { min: 25.0, max: 30.0 }
     }
   },
 
@@ -181,25 +211,35 @@ export const BX_CONFIG = {
   ticker: 'BX',
   metric: 'DE',  // P/DE multiple targets still use DE
   valuationMetric: 'DpS',  // DCF now uses Distributions per Share
-  baseValue: 5.23,  // starting point (first seed overrides in staged DCF)
+  baseValue: 5.06,  // starting point (first seed overrides in staged DCF)
   baseValueLabel: 'CY2026 Distributions per Share (DpS)',
   // Rolling LTM Distributable Earnings per common share for the live P/DE point.
-  // $6.15 as stated in Blackstone's Q2 2026 earnings release (2026-07); cross-check
-  // via roll-forward: prior LTM 5.84 (Q1 2026 release) − Q2 2025 (1.21) + Q2 2026
-  // (1.52) = 6.15. Distinct from baseValue (DpS) by design. Nothing UNVERIFIED.
-  ttmDePerShare: 6.15,
-  ttmDeLabel: 'LTM Q2 2026',
-  ttmDePerShareMeta: { asOf: '2026-06-30', source: 'Q2 2026 earnings release (LTM as stated)', verified: true },
-  // DE consensus for CY2026 / CY2027 after the Q2 2026 print (was 6.03 / 7.56).
-  forward: { y1: 6.02, y2: 7.48 },
-  forwardMeta: { asOf: '2026-09-29', source: 'stockanalysis.com analyst consensus', verified: true },
-  forwardDE: { y1: 6.02, y2: 7.48 },  // explicit DE for multiple calcs (DE ≠ DpS)
+  // $5.95 as stated in Blackstone's Q3 2026 earnings release (2026-10-22); cross-check
+  // via roll-forward: prior LTM 6.15 (Q2 2026 release) − Q3 2025 (1.52) + Q3 2026
+  // (1.32) = 5.95. Quarters: Q4 2025 1.75, Q1 2026 1.36, Q2 2026 1.52, Q3 2026 1.32.
+  // Distinct from baseValue (DpS) by design. Nothing UNVERIFIED.
+  ttmDePerShare: 5.95,
+  ttmDeLabel: 'LTM Q3 2026',
+  ttmDeQuarter: { label: 'Q3 2026', dePerShare: 1.32 },
+  ttmDePerShareMeta: { asOf: '2026-09-30', source: 'Q3 2026 earnings release (LTM as stated)', verified: true },
+  // DE consensus for CY2026 / CY2027 after the Q3 2026 print: Yahoo Finance,
+  // 24 and 25 analysts (stockanalysis.com shows the same 5.95 for 2026). It was
+  // 6.02 / 7.48 after the Q2 print. The 2026 consensus now equals the LTM.
+  forward: { y1: 5.95, y2: 7.34 },
+  forwardMeta: { asOf: '2026-12-16', source: 'Yahoo Finance analyst consensus', verified: true },
+  forwardDE: { y1: 5.95, y2: 7.34 },  // explicit DE for multiple calcs (DE ≠ DpS)
   multipleBand: { min: 22, max: 29 },  // applied to DE, not DpS
   projectionGrowth: 10,
-  // Blume-adjusted from Yahoo Finance's 5Y monthly raw beta of 1.56
-  // (2026-09-29) — see NVDA. The previous 1.13 gave d = 10.78%.
-  capm: { rf: 0.0456, erp: 0.055, beta: 1.38 },  // d = 12.15%
-  seedValues: [5.23, 6.29],  // CY2026, CY2027 consensus DpS
+  // rf: 10-year Treasury par yield, 4.84% on 2026-12-15 — see NVDA.
+  // Beta: Blume-adjusted from Yahoo Finance's 5Y monthly raw beta of 1.50
+  // (2026-12-16; it was 1.56 on 2026-09-29, giving 1.38 and d = 12.15%).
+  capm: { rf: 0.0484, erp: 0.055, beta: 1.34 },  // d = 12.21%
+  capmMeta: { rawBeta: 1.50, asOf: '2026-12-16', source: 'Yahoo Finance 5Y monthly beta; Treasury 10-year par yield' },
+  // CY2026, CY2027 DpS: the 85% payout applied to consensus DE (5.95, 7.34).
+  // Checks: dividends paid over the LTM were $5.06 (Q3 2026 release), which is
+  // 85% of LTM DE, and stockanalysis.com's FY2026 dividend consensus is 5.09.
+  // No verified CY2027 dividend consensus was found. Before: 5.23, 6.29.
+  seedValues: [5.06, 6.24],
   growthStages: [
     { years: 8, rate: 0.10 },   // years 3-10 at flat 10%
   ],
@@ -209,8 +249,9 @@ export const BX_CONFIG = {
   payoutRatio: 85,
   revenueModel: null,  // BX doesn't have a quarterly revenue model in the UI
   // Seeds internal chart/positioning math only — see NVDA note. Never displayed.
-  priceFallback: 113.70,
+  priceFallback: 108.73,
   historicalMultiple: [
+    { label: 'Q3 2026', value: 18.84 },  // $112.09 close ÷ 5.95 LTM DE
     { label: 'Q2 2026', value: 19.13 },  // $117.67 close ÷ 6.15 LTM DE
     { label: 'Q1 2026', value: 19.69 },  // $114.99 close ÷ 5.84 LTM DE
     { label: 'Q4 2025', value: 27.36 },
@@ -291,28 +332,37 @@ export const GOOGL_CONFIG = {
   baseValueLabel: '2025 actual EPS',
   baseValueMeta: { asOf: '2025-12-31', source: 'Q4/FY2025 earnings release', verified: true },
   // Rolling trailing-twelve-months diluted EPS for the live P/E point, excluding
-  // unrealized equity-securities gains (SpaceX/Anthropic marks) using the
+  // gains and losses on equity securities (SpaceX/Anthropic marks) using the
   // per-share effects stated in Alphabet's own releases:
-  //   Q3 2025 (ended 2025-09-30): 2.87 as filed        — Q3 2025 release
+  //   Q3 2025 (ended 2025-09-30): 2.87 as filed        — dropped from the TTM
   //   Q4 2025 (ended 2025-12-31): 2.82 as filed        — Q4/FY2025 release
   //   Q1 2026 (ended 2026-03-31): 5.11 − 2.35 = 2.76   — Q1 2026 release (gain effect stated)
   //   Q2 2026 (ended 2026-06-30): 9.11 − 6.26 = 2.85   — Q2 2026 release (gain effect stated)
-  //   TTM = 11.30. All figures traceable to Alphabet quarterly earnings releases;
-  //   as of the Q2 2026 release (2026-07-22). Nothing UNVERIFIED.
-  ttmEps: 11.30,
-  ttmEpsMeta: { asOf: '2026-06-30', source: 'Q2 2026 earnings release (ex equity gains)', verified: true },
-  // Consensus diluted EPS, ex equity gains, to match ttmEps. Yahoo's CY2026
-  // average ($20.64, 53 analysts) includes the Q1 and Q2 unrealized gains
-  // Alphabet reported ($2.35 + $6.26 a share), so y1 = 20.64 − 8.61 = 12.03.
-  // CY2027 ($14.94, 53 analysts) assumes no gains. The old 14.24 carried the
-  // Q1 gain.
-  forward: { y1: 12.03, y2: 14.94 },
-  forwardMeta: { asOf: '2026-09-29', source: 'Yahoo Finance analyst consensus (ex equity gains)', verified: true },
+  //   Q3 2026 (ended 2026-09-30): 2.12 + 0.55 = 2.67   — Q3 2026 release (an $8.7B LOSS on
+  //                                                      equity securities cut EPS by $0.55)
+  //   TTM = 2.82 + 2.76 + 2.85 + 2.67 = 11.10. All figures traceable to Alphabet
+  //   quarterly earnings releases; as of the Q3 2026 release (2026-10-28).
+  //   From Q3 2026 EPS is on net income available to common shareholders, after
+  //   dividends on the mandatory convertible preferred issued in 2026 ($298M in Q3).
+  ttmEps: 11.10,
+  ttmEpsMeta: { asOf: '2026-09-30', source: 'Q3 2026 earnings release (ex equity gains and losses)', verified: true },
+  // Consensus diluted EPS, ex equity gains and losses, to match ttmEps. Yahoo's
+  // CY2026 average ($19.53, 51 analysts) includes the reported Q1 and Q2 gains
+  // (+$2.35, +$6.26 a share) and the Q3 loss (−$0.55), so
+  // y1 = 19.53 − 2.35 − 6.26 + 0.55 = 11.47. Check: 2.76 + 2.85 + 2.67 reported
+  // + Q4 consensus 3.19 = 11.47. CY2027 ($14.89, 53 analysts) assumes none.
+  // After the Q2 print these were 12.03 / 14.94. (stockanalysis.com shows 12.87
+  // for 2026 on a basis it does not state.)
+  forward: { y1: 11.47, y2: 14.89 },
+  forwardMeta: { asOf: '2026-12-16', source: 'Yahoo Finance analyst consensus (ex equity gains and losses)', verified: true },
   multipleBand: { min: 18.0, max: 26.0 },
   projectionGrowth: 15,
-  // Blume-adjusted from Yahoo Finance's 5Y monthly raw beta of 1.23
-  // (2026-09-29) — see NVDA. Replaces the fixed 10% override (kept as fallback).
-  capm: { rf: 0.0456, erp: 0.055, beta: 1.15 },  // d = 10.88%
+  // rf: 10-year Treasury par yield, 4.84% on 2026-12-15 — see NVDA.
+  // Beta: Blume-adjusted from Yahoo Finance's 5Y monthly raw beta of 1.20
+  // (2026-12-16; it was 1.23 on 2026-09-29, giving 1.15 and d = 10.88%).
+  // Replaces the fixed 10% override (kept as fallback).
+  capm: { rf: 0.0484, erp: 0.055, beta: 1.13 },  // d = 11.06%
+  capmMeta: { rawBeta: 1.20, asOf: '2026-12-16', source: 'Yahoo Finance 5Y monthly beta; Treasury 10-year par yield' },
   discountRateOverride: 0.10,
   seedValues: null,  // no consensus seeds; start from baseValue
   growthStages: [
@@ -322,17 +372,19 @@ export const GOOGL_CONFIG = {
   // 10 fade years at 8%, then a perpetuity — see NVDA. The fade was 12%
   // (above the discount rate) back when nothing past the fade was valued.
   terminal: { growth: 0.08, years: 10, perpetualGrowth: 0.035 },
-  // Q1 ($109.9B) and Q2 ($119.8B) actual; Q3 is consensus ($127.3B) and Q4 is
-  // the CY2026 consensus ($498.6B) less the other three.
-  revenueModel: { q1: 109.9, q2: 119.8, q3: 127.3, q4: 141.6 },
+  // Q1 ($109.9B), Q2 ($119.8B) and Q3 ($127.6B) actual; Q4 is the consensus
+  // ($142.3B, 39 analysts), which is also the CY2026 consensus ($499.6B) less
+  // the other three.
+  revenueModel: { q1: 109.9, q2: 119.8, q3: 127.6, q4: 142.3 },
   // Seeds internal chart/positioning math only — see NVDA note. Never displayed.
-  priceFallback: 335.95,
+  priceFallback: 262.57,
   // Canonical completed-quarter TTM P/E series (chronological, dated) — see NVDA note.
   // Rebuilt 2026-09-29 at Alphabet's own quarter ends: quarter-end close (Yahoo
   // Finance; last trading day on or before the date) ÷ TTM diluted EPS, the sum
   // of the last four quarters' EPS from Finnhub's quarterly series (matches the
   // earnings releases). Q1 and Q2 2026 exclude the unrealized equity gains
-  // Alphabet stated ($2.35 and $6.26 a share), the same basis as ttmEps; earlier
+  // Alphabet stated ($2.35 and $6.26 a share) and Q3 2026 the stated loss
+  // ($0.55 a share), the same basis as ttmEps; earlier
   // quarters are as filed, as baseValue is. Check: TTM at 2025-12-31 = 10.81
   // (baseValue) and at 2026-06-30 = 11.30 (ttmEps). Replaces six points of
   // unknown provenance dated to NVIDIA's quarter-end months.
@@ -349,6 +401,7 @@ export const GOOGL_CONFIG = {
     { label: 'Dec 2025', date: '2025-12-31', value: 28.97 },  // $313.00 ÷ 10.81
     { label: 'Mar 2026', date: '2026-03-31', value: 26.73 },  // $287.56 ÷ 10.76
     { label: 'Jun 2026', date: '2026-06-30', value: 31.62 },  // $357.37 ÷ 11.30
+    { label: 'Sep 2026', date: '2026-09-30', value: 31.00 },  // $344.08 ÷ 11.10
   ],
   sliderConfig: {
     sections: [

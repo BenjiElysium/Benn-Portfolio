@@ -1,7 +1,7 @@
 <!-- pages/apps/index.vue -->
 <script setup>
 definePageMeta({ layout: 'app' })
-useHead({ title: 'Apps', meta: [{ name: 'description', content: 'AI products and interactive tools designed and built by Philip Benn: Fluxion, Northline, and working finance and data instruments.' }] })
+useHead({ title: 'Apps', meta: [{ name: 'description', content: 'AI products and interactive tools designed and built by Philip Benn: Fluxion, Northline, Hopeflo, and working finance and data instruments.' }] })
 
 const tools = [
   {
@@ -11,15 +11,6 @@ const tools = [
     tags: ['AI Game', 'Python', 'FastAPI'],
     accent: '#0EA5E9',
     href: 'https://elumsys.synthemo.com',
-    external: true,
-  },
-  {
-    slug: 'hopeflo',
-    name: 'Hopeflo',
-    desc: 'Civic platform combining AI-curated positive news with tools for community-driven action. Countering doom-scroll fatigue.',
-    tags: ['Civic Tech', 'Next.js', 'Supabase'],
-    accent: '#10B981',
-    href: 'https://hopeflo.org',
     external: true,
   },
   {
@@ -78,6 +69,7 @@ const tools = [
     <div class="mb-5 space-y-5">
       <FluxionCard heading-tag="h2" />
       <NorthlineCard heading-tag="h2" />
+      <HopefloCard heading-tag="h2" compact />
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
