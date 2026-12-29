@@ -359,6 +359,25 @@ const cardVisible = (delay = 0) => ({
       </div>
     </section>
 
+    <!-- ── Dimensional Neri: the series and its game ─────────── -->
+    <section class="mb-24">
+      <h2
+        v-motion
+        :initial="{ opacity: 0, y: 28, filter: 'blur(6px)' }"
+        :visible="{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 700, ease: 'easeOut' } }"
+        class="motion-initial text-2xl font-semibold text-zinc-100 mb-2">
+        Series &amp; Game
+      </h2>
+      <p class="text-sm text-zinc-500 mb-10">A world made in Fluxion, to watch and to play.</p>
+      <div
+        v-motion
+        :initial="{ opacity: 0, y: 36, filter: 'blur(10px)' }"
+        :visible="{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 750, ease: 'easeOut' } }"
+        class="motion-initial">
+        <NeriCard />
+      </div>
+    </section>
+
     <!-- ── Services ──────────────────────────────────────────── -->
     <section class="mb-24">
       <h2

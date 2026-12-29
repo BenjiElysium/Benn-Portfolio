@@ -21,7 +21,7 @@ Philip Benn's personal portfolio site: Nuxt 3 + Vue 3 + Tailwind, deployed on Ve
 
 ### Two layout modes (app.vue)
 
-`app.vue` branches on the route: paths under `/apps/` get a fullscreen `h-screen overflow-hidden` shell (no footer, no page-transition motion) because the finance apps manage their own internal scrolling. All other pages get the standard `max-w-7xl` container with a `@vueuse/motion` fade-in and `SiteFooter`.
+`app.vue` branches on the route: paths under `/apps/` get a fullscreen `h-screen overflow-hidden` shell (no footer, no page-transition motion) because the finance apps manage their own internal scrolling. Pages that set `bleed` get the full width; all others get the standard `max-w-7xl` container with a `@vueuse/motion` fade-in and `SiteFooter`.
 
 ### Interactive apps: pure math in composables, reactivity in components
 
@@ -51,6 +51,12 @@ Blog posts are markdown in `content/blog/`, rendered through `@nuxt/content` at 
 ### Images
 
 Portfolio imagery is served from Cloudinary (`@nuxtjs/cloudinary`), not committed to the repo; galleries fetch image lists at runtime via the server route above. `NorthlineCard.vue` (featured on the LP, Apps and Projects pages) uses Northline persona portraits mirrored to Cloudinary under `Northline/personas/`, and carries Northline's own brand (Newsreader serif via `font-serif`, orange accent) rather than the site's indigo. `FluxionCard.vue` sits beside it on the same three pages with Fluxion's brand (same serif, aqua `fluxion` colour): it steps through what the Fluxion agent does (story, series, episodes, edits, posts) next to a real episode from Fluxion's public series pages. Its episode details and credit figures are copied from `src/lib/series-showcase.ts` in Synthemo-app; only show a real run, and update both together. `HopefloCard.vue` is the third featured card (full on Projects, `compact` on the LP and Apps pages) with Hopeflo's brand (Instrument Serif via `font-hopeflo`, amber `hopeflo` colour): its panel is the Hopeflo Slider working on a real week of story counts read from hopeflo.org, dated in the card. Replace the whole week together and never round or invent counts.
+
+### Dimensional Neri
+
+`pages/dimensional-neri.vue` is the feature page for the film series and browser game at dimensionalneri.synthemo.com, and `NeriCard.vue` (Projects, Apps, and the LP's "Series & Game" section under Now Building) links to it. Both read `config/dimensionalNeri.mjs`: when a new episode goes out, upload its poster to Cloudinary as `Dimensional-Neri/ep<n>` and add a row there, with the title, line, logline and running time copied from the site; every count on the page follows from that list. Footage is mirrored to `Dimensional-Neri/` on Cloudinary, while the films themselves play from the series' own site. The page keeps the series' colour rules: orange appears only on Neri, in the pictures, and the `neri` aqua only marks the way into the game. The game needs a keyboard and mouse, so touch screens get no "Dive in" button. The "How it works" facts (20,000 fish, 30 steps a second, 18 MB) were read from the game's own code: check them there before changing one. `NeriLens.vue` lines up the last frame of Episode 5's ring shot with the game's ink version, so its two clips must be replaced together.
+
+A page that sets `definePageMeta({ bleed: true })` runs to the screen's edges (`app.vue` drops the `max-w-7xl` container) and sets its own margins. `AmbientVideo.vue` is the silent looping clip for such pages and cards: still first, fetched near the screen, paused off it, never started under reduced motion.
 
 ## Environment variables
 

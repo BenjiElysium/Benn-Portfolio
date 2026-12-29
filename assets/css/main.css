@@ -23,3 +23,23 @@ html, body {
 .animate-fade-in {
   animation: fade-in 0.8s ease-out forwards;
 }
+
+/* Buttons on the Dimensional Neri page. Aqua ("dive") is only for the way into the game. */
+.neri-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-size: 1rem;
+  white-space: nowrap;
+  transition: background-color 0.25s, color 0.25s;
+}
+.neri-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.neri-btn-dive { background: #86e3dc; color: #04131b; }
+.neri-btn-dive:hover { background: #b4f2ec; }
+.neri-btn-quiet { background: #04131b66; border-color: #dcebec80; color: #edf2f0; font-weight: 300; }
+.neri-btn-quiet:hover:not(:disabled) { background: #edf2f0; color: #04131b; }
+.neri-btn:disabled { opacity: 0.35; }

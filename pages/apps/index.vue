@@ -70,6 +70,7 @@ const tools = [
       <FluxionCard heading-tag="h2" />
       <NorthlineCard heading-tag="h2" />
       <HopefloCard heading-tag="h2" compact />
+      <NeriCard heading-tag="h2" />
     </div>
 
     <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
