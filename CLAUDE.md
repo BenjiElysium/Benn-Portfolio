@@ -21,7 +21,7 @@ Philip Benn's personal portfolio site: Nuxt 3 + Vue 3 + Tailwind, deployed on Ve
 
 ### Two layout modes (app.vue)
 
-`app.vue` branches on the route: paths under `/apps/` get a fullscreen `h-screen overflow-hidden` shell (no footer, no page-transition motion) because the finance apps manage their own internal scrolling. Pages that set `bleed` get the full width; all others get the standard `max-w-7xl` container with a `@vueuse/motion` fade-in and `SiteFooter`.
+`app.vue` branches on the route: paths under `/apps/` get a fullscreen `h-screen overflow-hidden` shell (no footer, no page-transition motion) because the finance apps manage their own internal scrolling. All other pages get the standard `max-w-7xl` container with a `@vueuse/motion` fade-in and `SiteFooter`.
 
 ### Interactive apps: pure math in composables, reactivity in components
 
@@ -54,9 +54,7 @@ Portfolio imagery is served from Cloudinary (`@nuxtjs/cloudinary`), not committe
 
 ### Dimensional Neri
 
-`pages/dimensional-neri.vue` is the feature page for the film series and browser game at dimensionalneri.synthemo.com, and `NeriCard.vue` (Projects, Apps, and the LP's "Series & Game" section under Now Building) links to it. Both read `config/dimensionalNeri.mjs`: when a new episode goes out, upload its poster to Cloudinary as `Dimensional-Neri/ep<n>` and add a row there, with the title, line, logline and running time copied from the site; every count on the page follows from that list. Footage is mirrored to `Dimensional-Neri/` on Cloudinary, while the films themselves play from the series' own site. The page keeps the series' colour rules: orange appears only on Neri, in the pictures, and the `neri` aqua only marks the way into the game. The game needs a keyboard and mouse, so touch screens get no "Dive in" button. The "How it works" facts (20,000 fish, 30 steps a second, 18 MB) were read from the game's own code: check them there before changing one. `NeriLens.vue` lines up the last frame of Episode 5's ring shot with the game's ink version, so its two clips must be replaced together.
-
-A page that sets `definePageMeta({ bleed: true })` runs to the screen's edges (`app.vue` drops the `max-w-7xl` container) and sets its own margins. `AmbientVideo.vue` is the silent looping clip for such pages and cards: still first, fetched near the screen, paused off it, never started under reduced motion.
+`NeriCard.vue` (Projects, Apps, and the LP's "Series & Game" section under Now Building) features the film series and browser game, and links straight to dimensionalneri.synthemo.com and its game. There is deliberately no page about it here: the series' own site covers it and changes weekly, so `/dimensional-neri` redirects there (`routeRules` in `nuxt.config.ts`). Keep the card's copy free of anything that goes stale, such as an episode count or which devices the game runs on, and say "thousands of fish", not a figure: the game runs 20,000 on a computer and 7,000 on a phone. The `neri` aqua marks only the way into the game. `AmbientVideo.vue` is the card's silent looping clip: still first, fetched near the screen, paused off it, never started under reduced motion.
 
 ## Environment variables
 
