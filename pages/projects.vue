@@ -1,7 +1,7 @@
 <script setup>
 useSeoMeta({
   title: 'Projects & Experience — Philip Benn',
-  description: 'Experience and featured products from Philip Benn, Creative Technologist: Fluxion, Northline, Synthemo Creative, Elysium System, Hopeflo and NovelSpace.',
+  description: 'Experience and featured products from Philip Benn, Creative Technologist: Fluxion, Northline, Synthemo Creative, Elysium System, Hopeflo, Dimensional Neri and NovelSpace.',
   ogTitle: 'Projects & Experience — Philip Benn',
   ogDescription: 'Creative Technologist designing and shipping AI products: agents, real-time personas and generative video.',
   ogType: 'website',
@@ -209,6 +209,7 @@ useSeoMeta({
         <FluxionCard />
         <NorthlineCard />
         <HopefloCard />
+        <NeriCard />
       </div>
 
       <p
